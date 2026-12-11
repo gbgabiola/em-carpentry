@@ -1,0 +1,1 @@
+ALTER TABLE "cms"."entries" ADD COLUMN "expires_at" timestamp with time zone;
