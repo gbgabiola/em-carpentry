@@ -1,28 +1,45 @@
 # EM Carpentry & Home Maintenance
 
-Business portfolio and private owner CMS built with Next.js App Router, React, TypeScript, Tailwind CSS and Zod. The current runtime uses Supabase for content, authentication and private photo storage, with Netlify hosting.
-
-Visitors browse services, projects and owner-curated testimonials, then contact the business by phone, email or Facebook. There are no visitor accounts or public submission forms. The CMS manages projects/photos, services, FAQs, testimonials, business details and account security.
-
 [![Repo Views](https://hits.sh/github.com/gbgabiola/em-carpentry.svg?label=Repo%20Views&color=78551c&labelColor=34271f)](https://hits.sh/github.com/gbgabiola/em-carpentry)
 
-- [Hosted test website](https://em-carpentry.netlify.app)
-- [Owner sign-in](https://em-carpentry.netlify.app/login)
+Carpentry and home-maintenance portfolio with a private owner CMS for projects,
+photos, services, FAQs, testimonials and business details. Visitors contact the
+owner through phone, email or Facebook; there are no visitor accounts or public
+submission forms.
 
-## Setup and configuration
+[Visit EM Carpentry](https://em-carpentry.netlify.app/)
 
-Use Node.js 24 and npm 11 in WSL/Linux.
+## Setup
+
+Requires Node.js 24 and npm 11 in WSL/Linux. From the repository root:
 
 ```sh
 nvm use
 npm ci
-cp .env.example .env.local
+cp -i .env.example .env.local
+```
+
+Copy the template only on first setup. Set SUPABASE_URL and
+SUPABASE_PUBLISHABLE_KEY in .env.local, or leave both blank for fallback content.
+Use a publishable key, never a service-role key. SITE_URL sets the canonical
+origin; keep SITE_INDEXING_ENABLED=false until launch approval.
+Never commit credentials or local environment files.
+
+```sh
 npm run dev
 ```
 
-Open http://localhost:3000. Configure both SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY, or leave both blank for fallback content. Never use a privileged key in browser code. Keep credentials and customer backups outside Git and public assets. SITE_URL sets the canonical origin; SITE_INDEXING_ENABLED remains false until launch approval.
+Website: http://localhost:3000. Owner access: /login.
 
-## Essential commands
+## Workspace
+
+- src/app: public pages and private owner CMS.
+- src/features: content validation, data access and business operations.
+- src/components: shared interface components and layouts.
+- supabase/migrations: the current database schema and access policies.
+- src/test: isolated unit, integration and browser checks.
+
+## Checks
 
 ```sh
 npm run check
@@ -30,28 +47,34 @@ npm test
 npm run browser:install
 npm run test:browser
 npm run check:hosting
+```
+
+check runs lint, type checking and the production build. Browser checks cover
+Chromium, Firefox and WebKit. Local service recovery requires Docker:
+
+```sh
+npm run rehearse:recovery
+npm run rehearse:services
+npm run check:backup -- /private/path/em-carpentry-export.json
+```
+
+## Hosting
+
+The current test deployment uses Netlify and Supabase. Configure backend values
+for both Builds and Functions. Keep the complete Netlify adapter build enabled.
+
+```sh
+npm run deploy:preview
 npm run check:preview -- https://your-deployment.example
 npm run check:auth -- https://your-deployment.example
 npm run check:backend
-npm run check:backup -- /private/path/em-carpentry-export.json
-npm run rehearse:recovery
-npm run rehearse:services
 ```
 
-check runs lint, type checking and the production build. Browser checks use isolated local fixtures in Chromium, Firefox and WebKit. Service recovery checks require Docker; both recovery commands use test data exclusively.
+Use npm run deploy:preview -- --prod only for an authorised base-URL update.
+Download private JSON exports and photo files separately, store them outside
+Git/public assets and rotate backups after 30 days. Publish only approved
+photos and genuine testimonials with permission and attribution.
 
-Deployment commands are npm run deploy:preview for a draft and npm run deploy:preview -- --prod for an authorised base-URL update. Keep the complete Netlify adapter build enabled.
+## License
 
-## Owner content and backups
-
-Publish only verified services, approved project photos and genuine testimonials with publication permission and attribution. Facebook recommendations are not converted into star ratings. Drafts and archived projects/photos remain private.
-
-Download the private JSON export and photo files separately. The export preserves earlier website submissions under their existing retention rules. Store backups securely and rotate them after 30 days.
-
-## Documentation
-
-- [Backend configuration](docs/backend-setup.md)
-- [Deployment and provider limits](docs/deployment.md)
-- [Client access](docs/client-onboarding.md)
-- [Owner content and backups](docs/owner-workflow.md)
-- [Content guide](docs/content-guide.md)
+No licence has been specified.

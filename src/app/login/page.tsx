@@ -52,8 +52,8 @@ export default async function LoginPage({
         </ActionForm>
       ) : (
         <p role="status">
-          Owner sign-in is not configured. Follow the backend setup guide before
-          using this page.
+          Owner sign-in is not configured. Contact the developer before using
+          this page.
         </p>
       )}
       <p className="text-sm text-muted">
