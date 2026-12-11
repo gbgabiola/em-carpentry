@@ -24,7 +24,7 @@ before(async () => {
         SUPABASE_URL: "",
         SUPABASE_PUBLISHABLE_KEY: "",
         NEXT_TELEMETRY_DISABLED: "1",
-        INTAKE_ENABLED: "false",
+        INTAKE_ENABLED: "true",
       },
       stdio: ["ignore", "pipe", "pipe"],
     },
@@ -88,7 +88,7 @@ for (const route of routes) {
     if (route === "/privacy")
       assert.match(
         html,
-        /Online enquiry and review submissions are currently switched off/,
+        /This website does not collect enquiry or review submissions/,
       );
   });
 }
@@ -108,7 +108,7 @@ test("quotation fallback reaches verified direct contact channels", async () => 
   assert.match(html, /href="tel:\+61497175163"/);
   assert.match(html, /href="mailto:emcarpentry.maintenance@gmail.com"/);
   assert.match(html, /href="https:\/\/www.facebook.com\/EMscarpentryworks"/);
-  assert.match(html, /<fieldset disabled=""/);
+  assert.doesNotMatch(html, /<form[ >]|<input[ >]|<textarea[ >]/);
   assert.doesNotMatch(html, /type="file"/);
 });
 
@@ -116,7 +116,6 @@ test("owner routes fail closed when the backend is unconfigured", async () => {
   for (const route of [
     "/admin",
     "/admin/projects",
-    "/admin/enquiries",
     "/admin/reviews",
     "/admin/settings",
     "/admin/content",
@@ -162,10 +161,17 @@ test("public submission endpoints reject requests without accepting customer dat
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ example: "not collected" }),
     });
-    assert.equal(response.status, 503);
+    assert.equal(response.status, 410);
     assert.match(response.headers.get("cache-control"), /no-store/);
-    assert.match((await response.json()).error, /retention/);
+    assert.match((await response.json()).error, /no longer available/);
   }
+});
+
+test("retired token endpoint cannot issue a security token", async () => {
+  const response = await fetch(`${origin}/api/intake/token?kind=enquiry`);
+  assert.equal(response.status, 410);
+  assert.match(response.headers.get("cache-control"), /no-store/);
+  assert.equal((await response.json()).token, undefined);
 });
 
 test("logo is served and robots blocks unfinished content", async () => {

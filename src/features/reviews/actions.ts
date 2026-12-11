@@ -19,9 +19,20 @@ export async function saveTestimonial(
     return {
       error: parsed.error.issues[0]?.message || "Check the testimonial fields.",
     };
-  const result = await client
-    .from("reviews")
-    .insert({ ...parsed.data, source: "facebook", rating: null });
+  const id = form.get("id");
+  if (id && !idSchema.safeParse(id).success)
+    return { error: "Invalid testimonial." };
+  const fields = { ...parsed.data, source: "facebook" as const, rating: null };
+  const result = id
+    ? await client
+        .from("reviews")
+        .update(fields)
+        .eq("id", String(id))
+        .eq("source", "facebook")
+        .eq("consent", true)
+        .select("id")
+        .single()
+    : await client.from("reviews").insert(fields).select("id").single();
   if (result.error)
     return { error: "Could not save the testimonial. Please retry." };
   revalidatePath("/reviews");
@@ -31,7 +42,7 @@ export async function saveTestimonial(
       "Testimonial saved with Facebook attribution. No star rating was invented.",
   };
 }
-export async function moderateReview(
+export async function setTestimonialPublication(
   _state: ActionResult,
   form: FormData,
 ): Promise<ActionResult> {
@@ -44,7 +55,7 @@ export async function moderateReview(
       String(status),
     )
   )
-    return { error: "Invalid moderation request." };
+    return { error: "Invalid publication request." };
   const result = await client
     .from("reviews")
     .update(
@@ -58,7 +69,7 @@ export async function moderateReview(
   if (result.error)
     return {
       error:
-        "Could not update this review. Approval requires recorded publication consent; expired reviews can only be deleted.",
+        "Could not update this testimonial. Publishing requires permission; expired entries can only be deleted.",
     };
   revalidatePath("/reviews");
   revalidatePath("/admin/reviews");
@@ -66,6 +77,26 @@ export async function moderateReview(
     success:
       status === "withdraw-consent"
         ? "Publication consent withdrawn. The review is hidden and cannot be reapproved without new permission."
-        : "Moderation status updated.",
+        : "Publication updated.",
   };
+}
+
+export async function deleteTestimonial(
+  _state: ActionResult,
+  form: FormData,
+): Promise<ActionResult> {
+  const client = await requireAdmin();
+  const id = idSchema.safeParse(form.get("id"));
+  if (!id.success || form.get("confirmation") !== "DELETE")
+    return { error: "Type DELETE to confirm permanent deletion." };
+  const result = await client
+    .from("reviews")
+    .delete()
+    .eq("id", id.data)
+    .select("id")
+    .single();
+  if (result.error) return { error: "Deletion failed. Please retry." };
+  revalidatePath("/reviews");
+  revalidatePath("/admin/reviews");
+  return { success: "Testimonial permanently deleted." };
 }

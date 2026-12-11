@@ -1,65 +1,66 @@
-import { InboxSummary } from "@/components/sections/InboxSummary";
-import { loadInboxSummary } from "@/features/intake/summary";
 import Link from "next/link";
+import { AdminIcon } from "@/components/admin/AdminNav";
+import { adminSections } from "@/config/admin";
 import { retention } from "@/config/retention";
-import { requireAdmin } from "@/lib/auth/admin";
-export default async function AdminPage() {
-  const client = await requireAdmin();
-  const summary = await loadInboxSummary(client);
+
+export default function AdminPage() {
   return (
     <div className="page-stack">
-      <h1>Owner dashboard</h1>
-      <p>
-        Manage portfolio content and selected Facebook testimonials. Review
-        private enquiries and moderate website feedback here. Check both inboxes
-        regularly; automated email notifications are not configured.
-      </p>
-      <InboxSummary {...summary} />
-      <p className="text-sm text-muted">
-        Counts are checked when you open or reload this page.
-      </p>
-      <p>
-        <a className="text-link" href="/admin/export">
-          Download business and customer data (JSON)
+      <div className="cms-page-heading">
+        <p className="eyebrow">Your website</p>
+        <h1>Dashboard</h1>
+        <p>
+          Keep your portfolio, customer testimonials and business information up
+          to date.
+        </p>
+      </div>
+      <section aria-labelledby="manage-website-heading">
+        <div className="cms-section-heading">
+          <h2 id="manage-website-heading">Manage your website</h2>
+          <p>Choose an area to get started.</p>
+        </div>
+        <div className="cms-card-grid">
+          {adminSections.slice(1).map((section) => (
+            <Link className="cms-card" href={section.href} key={section.href}>
+              <AdminIcon name={section.icon} />
+              <h3>{section.label}</h3>
+              <p>{section.description}</p>
+              <span>
+                Open workspace <span aria-hidden="true">→</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+      <section
+        className="cms-notice"
+        aria-labelledby="customer-contact-heading"
+      >
+        <h2 id="customer-contact-heading">
+          Customer conversations stay direct
+        </h2>
+        <p>
+          Visitors contact you through phone, email or your business Facebook
+          page. This website does not collect enquiries or accept review
+          submissions.
+        </p>
+        <Link className="text-link" href="/contact">
+          View contact options
+        </Link>
+      </section>
+      <section className="cms-backup" aria-labelledby="backup-heading">
+        <div>
+          <h2 id="backup-heading">Keep a copy of your content</h2>
+          <p>
+            The private export also preserves earlier website submissions during
+            the transition. Store it securely, save photo files separately and
+            rotate backup copies after {retention.backupDays} days.
+          </p>
+        </div>
+        <a className="button button-primary" href="/admin/export">
+          Download private export
         </a>
-      </p>
-      <p className="text-sm text-muted">
-        Exports include private enquiry information. Store them securely outside
-        the website. Photo files need a separate backup. Rotate export copies
-        and their separate photo backups after {retention.backupDays} days.
-      </p>
-      <ul>
-        <li>
-          <Link className="text-link" href="/admin/content">
-            Manage approved services and FAQs
-          </Link>
-        </li>
-        <li>
-          <Link className="text-link" href="/admin/projects">
-            Manage projects and photos
-          </Link>
-        </li>
-        <li>
-          <Link className="text-link" href="/admin/reviews">
-            Manage reviews and testimonials
-          </Link>
-        </li>
-        <li>
-          <Link className="text-link" href="/admin/enquiries">
-            Review private enquiries
-          </Link>
-        </li>
-        <li>
-          <Link className="text-link" href="/admin/settings">
-            Edit business information
-          </Link>
-        </li>
-      </ul>
-      <p>
-        Supabase Free can pause after inactivity. If data becomes unavailable,
-        restore the project through the developer’s Supabase account. No enquiry
-        email notifications are configured.
-      </p>
+      </section>
     </div>
   );
 }

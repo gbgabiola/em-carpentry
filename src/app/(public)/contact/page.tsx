@@ -1,6 +1,4 @@
 import { connection } from "next/server";
-import { PublicSubmissionForm } from "@/components/forms/PublicSubmissionForm";
-import { isIntakeAvailable } from "@/features/intake/server";
 import { getBusiness } from "@/features/business/data";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
@@ -16,7 +14,7 @@ export async function generateMetadata() {
   );
 }
 export default async function ContactPage() {
-  // Intake availability must follow runtime configuration, including after a backend-free build.
+  // Keep current contact details available after a backend-free build.
   await connection();
   const business = await getBusiness();
   return (
@@ -66,19 +64,14 @@ export default async function ContactPage() {
             or a full street address in your initial message.
           </p>
           <p className="text-sm text-muted">
-            You can also use the enquiry form below when available. No automated
-            email notifications are configured; please call or email if you need
-            to follow up.
+            Contact the owner directly by phone, email or the business Facebook
+            page. This website does not collect enquiry submissions.
           </p>
           <Link href="/privacy" className="text-link">
             Read the privacy notice
           </Link>
         </section>
       </div>
-      <section aria-labelledby="enquiry-form-heading">
-        <h2 id="enquiry-form-heading">Request a quote</h2>
-        <PublicSubmissionForm kind="enquiry" available={isIntakeAvailable()} />
-      </section>
     </div>
   );
 }

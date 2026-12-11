@@ -1,20 +1,20 @@
 import Link from "next/link";
 import { inboxPageHref, inboxPageSize, inboxMaxPage } from "@/lib/utils/inbox";
-type InboxPath = "/admin/enquiries" | "/admin/reviews";
-export function InboxFilters({
+type ContentPath = "/admin/reviews";
+export function ContentFilters({
   path,
   status,
   statuses,
 }: {
-  path: InboxPath;
+  path: ContentPath;
   status: string;
   statuses: readonly { value: string; label: string }[];
 }) {
   return (
     <form action={path} className="owner-form">
-      <label htmlFor="inbox-status-filter">Filter by status</label>
+      <label htmlFor="inbox-status-filter">Filter by publication</label>
       <select id="inbox-status-filter" name="status" defaultValue={status}>
-        <option value="">All statuses</option>
+        <option value="">All publication states</option>
         {statuses.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -27,19 +27,19 @@ export function InboxFilters({
     </form>
   );
 }
-export function InboxPagination({
+export function ContentPagination({
   path,
   status,
   page,
   hasNext,
 }: {
-  path: InboxPath;
+  path: ContentPath;
   status: string;
   page: number;
   hasNext: boolean;
 }) {
   return (
-    <nav aria-label="Inbox pages">
+    <nav aria-label="Testimonial pages">
       <p className="text-sm text-muted">
         Page {page} · Up to {inboxPageSize} records per page · Newest first
       </p>

@@ -10,7 +10,7 @@ netlify.toml selects Node 24, npm 11 and the pinned Next.js adapter. The native 
 
 Configure SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY for Builds and Functions. Pin Functions to Node 24 with AWS_LAMBDA_JS_RUNTIME=nodejs24.x in Netlify's environment settings. Keep SITE_INDEXING_ENABLED=false for previews. SITE_URL must be blank or an approved HTTPS origin without a path/query/fragment. Local .env.local is not automatically uploaded.
 
-The approved test website uses INTAKE_ENABLED=true, INTAKE_ORIGIN, INTAKE_PLATFORM=netlify and a private INTAKE_SECRET in Builds and Functions, with its matching private database credential row enabled. Default both switches off on a new destination until collection is authorised. See [intake setup](backend-setup.md#website-intake). Enabling collection is separate from enabling search indexing. Contact, Reviews and the privacy notice evaluate form availability at request time, including when the build had no backend configuration; valid runtime configuration and the database intake switch are still required.
+This revision retires public enquiry/review forms and their endpoints. Remove old INTAKE_* hosting variables and deactivate the old private database credential when deploying it; see [retired intake](backend-setup.md#retired-public-intake). Environment switches cannot reactivate the retired endpoints. A deployment running an earlier revision can still expose its earlier forms, so verify the deployed commit before describing the live site as updated.
 
 Do not place credentials in shell arguments, source, build logs or public assets. Use Netlify's supported browser login and local credential store; renew expired sessions through its normal authorisation flow.
 
@@ -36,13 +36,13 @@ Keep the complete adapter build/plugin stages enabled. They generate the public 
 Read the returned deployment URL and verify it:
 
 ```sh
-npm run check:preview -- https://em-carpentry.netlify.app --intake-enabled
+npm run check:preview -- https://em-carpentry.netlify.app
 npm run check:auth -- https://em-carpentry.netlify.app
 ```
 
 The browser suite runs in Chromium desktop/phone, Firefox desktop and WebKit phone projects using isolated synthetic portfolio and form fixtures. WebKit emulation supplements real Safari/iPhone testing. It tests populated gallery journeys without publishing sample content or accessing hosted customer data. These checks do not verify live provider permissions or replace an owner-session check.
 
-The auth probe includes filtered enquiry/review URLs. For an owner-session check, confirm overview counts and their filtered inbox links, then open both inboxes, apply a status filter, follow older-page navigation when records exist, and confirm received dates, ratings and source attribution. Inbox filtering/pagination requires no schema or environment changes.
+The auth probe checks protected routes. The CMS uses a separate public/private layout, a responsive owner navigation drawer and owner-managed testimonial publication. Check direct contact links, absence of public forms, 410 responses from retired submission/token endpoints, owner-only access, testimonial source attribution and private export access.
 
 Also test owner sessions, cookies over HTTPS, private photos, publication/archive transitions, uploads, responsive layouts and keyboard interactions. A local build is not proof of hosted behaviour. .netlify and .next are generated and ignored; do not commit or distribute them as source archives.
 
@@ -57,7 +57,7 @@ See [Netlify pricing](https://www.netlify.com/pricing/) and [Supabase pricing](h
 
 ## Launch and recovery
 
-Public intake is separately approved on the test site. Keep search indexing disabled until content/photo rights, service claims and business launch approval are complete. Keep intake disabled on any new destination until privacy, retention, intake security and collection approval are checked. To enable indexing later, update both build and runtime values with the approved SITE_URL and rebuild. The sitemap includes only intended public routes and published projects.
+Keep search indexing disabled until content/photo rights, service claims and business launch approval are complete. Keep public intake retired on all new destinations. To enable indexing later, update both build and runtime values with the approved SITE_URL and rebuild. The sitemap includes only intended public routes and published projects.
 
 For recovery, retain source/migrations and independent private exports plus photo bytes. Standard Next.js remains portable to another compatible Node host. [Owner workflow](owner-workflow.md) explains export inspection, photo-path mapping and restoration order. Test a separate destination, including Auth and Storage, before relying on it for disaster recovery.
 
@@ -80,6 +80,6 @@ A separately approved hosted destination is still required before claiming full 
 3. Validate the export and photo set. Resolve legacy retention evidence, exclude expired/withdrawn records, and preserve original clocks through a controlled restore. Normal website inserts restart those clocks.
 4. Upload photo bytes through the Storage API at the paths in project_images.path, preserving the mapping from downloaded image IDs. Database metadata is not the photo backup.
 5. Check actual owner sign-in, reload/sign-out, owner changes, public published content and private draft/archive/enquiry/pending-review visibility over HTTPS.
-6. Verify the real hourly retention worker, cleanup after recovery and the backup rotation process. Configure a fresh server-only intake credential only when collection at that destination is approved.
+6. Verify the real hourly retention worker, cleanup after recovery and the backup rotation process. Leave public submission credentials disabled.
 
 The Docker rehearsal tests local Auth sessions, Storage HTTP delivery and the Cron worker. It does not test hosted HTTPS application cookies/UI, encryption roots, account recovery emails, backup rotation, provider account access or platform recovery guarantees. Follow the [Supabase recovery guidance](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) for a provider migration; preserve independent photo backups and review any additional features used by the project.

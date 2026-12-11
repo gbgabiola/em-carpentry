@@ -6,7 +6,10 @@ if (!target)
     "Usage: npm run check:preview -- https://your-test-site.example",
   );
 const origin = new URL(target);
-const intakeEnabled = process.argv.includes("--intake-enabled");
+if (process.argv.length !== 3)
+  throw new Error(
+    "Supply only the preview origin; public intake has been removed.",
+  );
 if (
   !["http:", "https:"].includes(origin.protocol) ||
   origin.username ||
@@ -65,18 +68,16 @@ for (const path of ["/api/enquiries", "/api/reviews"]) {
     headers: { Origin: origin.origin, "Content-Type": "application/json" },
     body: "{}",
   });
-  assert.equal(response.status, intakeEnabled ? 400 : 503, path);
+  assert.equal(response.status, 410, path);
   assert.match(response.headers.get("cache-control") || "", /no-store/);
   await response.body?.cancel();
-  console.log(
-    `PASS ${intakeEnabled ? "invalid intake rejected" : "public intake remains disabled"}: ${path}`,
-  );
+  console.log(`PASS retired public submission endpoint: ${path}`);
 }
 const tokenResponse = await request("/api/intake/token?kind=enquiry");
-assert.equal(tokenResponse.status, intakeEnabled ? 200 : 503);
+assert.equal(tokenResponse.status, 410);
 assert.match(tokenResponse.headers.get("cache-control") || "", /no-store/);
 await tokenResponse.body?.cancel();
-console.log("PASS form security check matches the expected intake state");
+console.log("PASS retired form-token endpoint cannot issue tokens");
 const robots = await request("/robots.txt");
 assert.equal(robots.status, 200);
 assert.match(await robots.text(), /Disallow: \//);

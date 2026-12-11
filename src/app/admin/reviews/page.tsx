@@ -1,8 +1,8 @@
 import { facebookUrl } from "@/lib/validation/schemas";
 import {
-  InboxFilters,
-  InboxPagination,
-} from "@/components/forms/InboxNavigation";
+  ContentFilters,
+  ContentPagination,
+} from "@/components/forms/ContentNavigation";
 import { SubmissionDate } from "@/components/ui/SubmissionDate";
 import {
   parseInboxFilters,
@@ -13,8 +13,13 @@ import { RetentionDeadline } from "@/components/ui/RetentionDeadline";
 import { retention } from "@/config/retention";
 import { requireAdmin } from "@/lib/auth/admin";
 import { ActionForm } from "@/components/forms/ActionForm";
-import { saveTestimonial, moderateReview } from "@/features/reviews/actions";
-import { deletePrivateRecord } from "@/features/enquiries/actions";
+import { TestimonialFields } from "@/components/reviews/TestimonialFields";
+import {
+  saveTestimonial,
+  setTestimonialPublication,
+  deleteTestimonial,
+} from "@/features/reviews/actions";
+
 export default async function AdminReviewsPage({
   searchParams,
 }: {
@@ -33,84 +38,67 @@ export default async function AdminReviewsPage({
     .order("id", { ascending: false });
   if (filters.status) query = query.eq("status", filters.status);
   const reviews = await query.range(filters.from, filters.to);
-  if (reviews.error) throw new Error("Reviews unavailable");
+  if (reviews.error) throw new Error("Testimonials unavailable");
   const { records, hasNext } = sliceInboxPage(reviews.data);
+
   return (
     <div className="page-stack">
-      <h1>Reviews &amp; testimonials</h1>
-      <section>
+      <div className="cms-page-heading">
+        <p className="eyebrow">Customer experiences</p>
+        <h1>Testimonials</h1>
+        <p>
+          Choose genuine feedback to feature on your website. Visitors share
+          feedback directly through Facebook.
+        </p>
+      </div>
+      <section className="empty-panel">
         <h2>Add a Facebook testimonial</h2>
         <p>
-          Copy only feedback you have permission to republish, retaining its
-          wording and attribution. Facebook recommendations are not converted
-          into star ratings.
+          Keep the customer’s wording and attribution, and confirm permission to
+          publish. Facebook recommendations are not converted into star ratings.
         </p>
         <ActionForm action={saveTestimonial} label="Save testimonial">
-          <label>
-            Reviewer display name
-            <input name="display_name" required maxLength={100} />
-          </label>
-          <label>
-            Feedback
-            <textarea name="body" required maxLength={3000} rows={5} />
-          </label>
-          <label>
-            Facebook source link
-            <input
-              name="source_url"
-              type="url"
-              required
-              placeholder="https://www.facebook.com/…"
-            />
-          </label>
-          <label className="checkbox-label">
-            <input name="consent" type="checkbox" required />I have permission
-            to republish this feedback and name.
-          </label>
-          <label>
-            Status
-            <select name="status">
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-            </select>
-          </label>
+          <TestimonialFields />
         </ActionForm>
       </section>
       <section>
-        <h2>All reviews</h2>
-        <p>
-          Pending/rejected reviews share a {retention.unpublishedReviewDays}-day
-          deadline. Changing between these states does not restart it. Approved
-          reviews are retained while displayed with valid consent. Withdraw
-          consent below to hide a review immediately and prevent reapproval.
+        <h2>Manage testimonials</h2>
+        <p className="section-copy">
+          Published feedback stays visible while permission is valid.
+          Unpublished and hidden entries currently share a{" "}
+          {retention.unpublishedReviewDays}-day deletion deadline. Changing
+          between these states does not restart it.
         </p>
-        <InboxFilters
+        <ContentFilters
           path="/admin/reviews"
           status={filters.status}
           statuses={[
-            { value: "pending", label: "Pending" },
-            { value: "approved", label: "Approved" },
-            { value: "rejected", label: "Rejected" },
+            { value: "pending", label: "Unpublished" },
+            { value: "approved", label: "Published" },
+            { value: "rejected", label: "Hidden" },
           ]}
         />
         {!records.length && (
-          <p>
-            No reviews on this page. Change the status filter or return to the
-            first page.
+          <p className="form-message">
+            No testimonials on this page. Change the publication filter or
+            return to the first page.
           </p>
         )}
         <div className="record-list">
           {records.map((review) => (
             <article key={review.id} className="empty-panel">
               <h3>
-                {review.display_name} · {review.status}
+                {review.display_name} ·{" "}
+                {review.status === "approved"
+                  ? "Published"
+                  : review.status === "pending"
+                    ? "Unpublished"
+                    : "Hidden"}
               </h3>
               <SubmissionDate createdAt={review.created_at} />
-              <p>
-                {review.rating === null
-                  ? "No star rating supplied"
-                  : `Rating: ${review.rating} out of 5`}
-              </p>
+              {review.rating !== null && (
+                <p>Previously supplied rating: {review.rating} out of 5</p>
+              )}
               <p className="preserve-lines">{review.body}</p>
               {review.source === "facebook" &&
                 facebookUrl.safeParse(review.source_url).success && (
@@ -126,31 +114,51 @@ export default async function AdminReviewsPage({
                   </p>
                 )}
               <p>
-                {review.source} · Publication consent:{" "}
-                {review.consent ? "recorded" : "not recorded"}
+                {review.source === "facebook"
+                  ? "Facebook testimonial"
+                  : "Earlier website feedback"}{" "}
+                · Publication permission:{" "}
+                {review.consent ? "recorded" : "withdrawn"}
               </p>
               <RetentionDeadline expiresAt={review.retention_expires_at} />
-              <ActionForm action={moderateReview} label="Update moderation">
-                <input type="hidden" name="id" value={review.id} />
-                <label>
-                  Status
-                  <select name="status" defaultValue={review.status}>
-                    <option value="pending">Pending</option>
-                    <option value="approved">Approved</option>
-                    <option value="rejected">Rejected</option>
-                    <option value="withdraw-consent">
-                      Withdraw publication consent
-                    </option>
-                  </select>
-                </label>
-              </ActionForm>
-              <details>
-                <summary>Permanently delete this review</summary>
+              {review.source === "facebook" && review.consent && (
+                <details className="content-editor">
+                  <summary>Edit testimonial</summary>
+                  <ActionForm action={saveTestimonial} label="Save changes">
+                    <TestimonialFields testimonial={review} />
+                  </ActionForm>
+                </details>
+              )}
+              {review.consent ? (
                 <ActionForm
-                  action={deletePrivateRecord}
+                  action={setTestimonialPublication}
+                  label="Update publication"
+                >
+                  <input type="hidden" name="id" value={review.id} />
+                  <label>
+                    Publication
+                    <select name="status" defaultValue={review.status}>
+                      <option value="pending">Unpublished</option>
+                      <option value="approved">Published</option>
+                      <option value="rejected">Hidden</option>
+                      <option value="withdraw-consent">
+                        Withdraw publication permission
+                      </option>
+                    </select>
+                  </label>
+                </ActionForm>
+              ) : (
+                <p>
+                  Publication permission has been withdrawn. Obtain new
+                  permission before creating a replacement entry.
+                </p>
+              )}
+              <details className="content-editor">
+                <summary>Permanently delete this testimonial</summary>
+                <ActionForm
+                  action={deleteTestimonial}
                   label="Delete permanently"
                 >
-                  <input type="hidden" name="table" value="reviews" />
                   <input type="hidden" name="id" value={review.id} />
                   <label>
                     Type DELETE to confirm
@@ -161,7 +169,7 @@ export default async function AdminReviewsPage({
             </article>
           ))}
         </div>
-        <InboxPagination
+        <ContentPagination
           path="/admin/reviews"
           status={filters.status}
           page={filters.page}

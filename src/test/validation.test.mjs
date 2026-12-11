@@ -1,3 +1,4 @@
+import { enquirySchema, reviewSchema } from "./legacy-intake/schemas.ts";
 import {
   businessSchema,
   serviceSchema,
@@ -7,8 +8,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   projectSchema,
-  enquirySchema,
-  reviewSchema,
   testimonialSchema,
   facebookUrl,
 } from "../lib/validation/schemas.ts";

@@ -498,7 +498,6 @@ input[type="checkbox"] {
   border-left: 3px solid var(--accent);
   padding-left: 1rem;
 }
-.admin-navigation,
 .project-search {
   display: flex;
   align-items: end;

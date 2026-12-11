@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { handleSubmission } from "../features/intake/handler.ts";
-import { getNetworkKey, issueFormToken } from "../features/intake/security.ts";
+import { handleSubmission } from "./legacy-intake/handler.ts";
+import { getNetworkKey, issueFormToken } from "./legacy-intake/security.ts";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { after, before, test } from "node:test";
