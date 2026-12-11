@@ -1,6 +1,5 @@
-import { formTokenResponse } from "@/features/intake/server";
+import { retiredSubmissionResponse } from "@/lib/http/retired-submissions";
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
-export function GET(request: Request) {
-  return formTokenResponse(request);
+export function GET() {
+  return retiredSubmissionResponse();
 }

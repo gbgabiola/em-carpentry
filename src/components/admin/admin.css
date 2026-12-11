@@ -1,0 +1,327 @@
+.cms-shell {
+  min-height: 100dvh;
+}
+.cms-sidebar {
+  display: none;
+}
+.cms-workspace {
+  min-width: 0;
+}
+.cms-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1.5rem 1.25rem;
+  line-height: 1.35;
+}
+.cms-brand img {
+  flex-shrink: 0;
+  border-radius: 0.4rem;
+}
+.cms-brand strong {
+  display: block;
+  font-size: 0.95rem;
+}
+.cms-brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  margin-top: 0.25rem;
+}
+.cms-navigation {
+  padding: 1.5rem 0.75rem;
+}
+.cms-nav-label {
+  padding-inline: 0.75rem;
+  margin-bottom: 0.75rem;
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+.cms-navigation ul {
+  display: grid;
+  gap: 0.3rem;
+}
+.cms-navigation a {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 48px;
+  padding: 0.7rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  color: var(--muted);
+}
+.cms-navigation a:hover {
+  background: var(--background);
+  color: var(--foreground);
+  text-decoration: none;
+}
+.cms-navigation a[aria-current="page"] {
+  background: var(--background);
+  border-color: var(--line);
+  color: var(--foreground);
+}
+.cms-navigation svg,
+.cms-menu-button svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.cms-account {
+  margin-top: auto;
+  padding: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.cms-account p {
+  font-weight: 600;
+}
+.cms-account > span {
+  display: block;
+  color: var(--muted);
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+}
+.cms-account button {
+  min-height: 44px;
+  margin-top: 0.5rem;
+}
+.cms-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  min-height: 80px;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.cms-toolbar-context,
+.cms-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+.cms-toolbar-context p {
+  min-width: 0;
+}
+.cms-toolbar-actions {
+  flex-shrink: 0;
+}
+.cms-toolbar-actions > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.cms-breadcrumb {
+  display: none;
+  color: var(--muted);
+}
+.cms-breadcrumb > span {
+  margin-inline: 0.65rem;
+}
+.cms-menu-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.cms-main {
+  max-width: 86rem;
+  margin-inline: auto;
+  padding: 2rem 1.25rem 4rem;
+  outline-offset: -4px;
+}
+.cms-main > .page-stack {
+  gap: 2.5rem;
+}
+.cms-main h1,
+.cms-main h2 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.cms-main h1 {
+  font-size: clamp(2rem, 4vw, 2.5rem);
+}
+.cms-main h2 {
+  font-size: 1.2rem;
+}
+.cms-page-heading .eyebrow {
+  margin-bottom: 0.65rem;
+}
+.cms-page-heading > p:last-child {
+  color: var(--muted);
+  max-width: 44rem;
+  margin-top: 0.75rem;
+}
+.cms-section-heading {
+  margin-bottom: 1.25rem;
+}
+.cms-section-heading p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 0.35rem;
+}
+.cms-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+.cms-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 0.75rem;
+}
+.cms-card:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+}
+.cms-card > svg {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 1.5rem;
+  color: var(--accent);
+}
+.cms-card > p {
+  flex: 1;
+  color: var(--muted);
+  margin-block: 0.6rem 1.5rem;
+  font-size: 0.85rem;
+}
+.cms-card > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.cms-notice {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 0.5rem;
+}
+.cms-notice p {
+  color: var(--muted);
+  margin-block: 0.6rem 1rem;
+  max-width: 48rem;
+  font-size: 0.9rem;
+}
+.cms-backup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.cms-backup p {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 0.6rem;
+  max-width: 38rem;
+}
+.cms-main .empty-panel {
+  border-radius: 0.65rem;
+  padding: 1.5rem;
+}
+.cms-main .owner-form {
+  margin-block: 1rem;
+}
+.cms-main .button {
+  border-radius: 0.4rem;
+}
+.cms-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: min(21rem, 92vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  color: var(--foreground);
+  background: var(--surface);
+}
+.cms-drawer:not([open]) {
+  display: none;
+}
+.cms-drawer::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+.cms-drawer-content {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.cms-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.cms-drawer-header > button {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  margin-right: 0.5rem;
+  font-size: 1.8rem;
+}
+.cms-drawer .cms-navigation {
+  flex: 1;
+}
+@media (min-width: 40rem) {
+  .cms-toolbar {
+    padding-inline: 2rem;
+  }
+  .cms-main {
+    padding: 2.5rem 2rem 4rem;
+  }
+  .cms-breadcrumb {
+    display: inline;
+  }
+}
+@media (min-width: 64rem) {
+  .cms-shell {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+  .cms-sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .cms-sidebar .cms-navigation {
+    flex: 1;
+  }
+  .cms-menu-button {
+    display: none;
+  }
+}

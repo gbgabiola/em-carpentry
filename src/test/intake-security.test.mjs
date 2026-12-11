@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolveIntakeConfig } from "../features/intake/config.ts";
+import { resolveIntakeConfig } from "./legacy-intake/config.ts";
 import {
   getNetworkKey,
   issueFormToken,
   verifyFormToken,
   MAX_FORM_AGE_MS,
-} from "../features/intake/security.ts";
+} from "./legacy-intake/security.ts";
 import {
   handleSubmission,
   handleFormToken,
   MAX_INTAKE_BYTES,
-} from "../features/intake/handler.ts";
+} from "./legacy-intake/handler.ts";
 const secret = "a".repeat(64);
 const config = { secret, origin: "https://example.test", platform: "netlify" };
 const now = Date.parse("2026-11-02T12:00:00Z");

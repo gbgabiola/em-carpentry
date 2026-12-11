@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { enquirySchema, reviewSchema } from "../../lib/validation/schemas.ts";
+import { enquirySchema, reviewSchema } from "./schemas.ts";
 export const intakeKindSchema = z.enum(["enquiry", "review"]);
 export type IntakeKind = z.infer<typeof intakeKindSchema>;
 export type IntakeResult =

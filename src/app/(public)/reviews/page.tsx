@@ -1,6 +1,4 @@
 import { connection } from "next/server";
-import { PublicSubmissionForm } from "@/components/forms/PublicSubmissionForm";
-import { isIntakeAvailable } from "@/features/intake/server";
 import { getBusiness } from "@/features/business/data";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { PageIntro } from "@/components/sections/PageIntro";
@@ -11,7 +9,7 @@ export const metadata = createPageMetadata(
   "Approved customer feedback and attributed Facebook testimonials for EM Carpentry & Home Maintenance.",
 );
 export default async function ReviewsPage() {
-  // Intake availability must follow runtime configuration, including after a backend-free build.
+  // Resolve currently published testimonials at request time until the static cutover.
   await connection();
   const [data, business] = await Promise.all([getReviews(), getBusiness()]);
   return (
@@ -34,7 +32,9 @@ export default async function ReviewsPage() {
               <figcaption>
                 <strong>{review.display_name}</strong>
                 {review.rating !== null && (
-                  <p>{review.rating} out of 5 · Website review</p>
+                  <p>
+                    {review.rating} out of 5 · Previously submitted feedback
+                  </p>
                 )}
                 {review.source === "facebook" && review.source_url && (
                   <p>
@@ -63,21 +63,13 @@ export default async function ReviewsPage() {
       <section className="prose-block">
         <h2>Have feedback to share?</h2>
         <p>
-          Use the feedback form below when available, or{" "}
-          <a
-            className="text-link"
-            href={
-              business.unavailable ? "/contact" : business.contact.emailHref
-            }
-          >
-            {business.unavailable
-              ? "view contact options"
-              : "email the business"}
-          </a>{" "}
-          to discuss your feedback. Feedback sent by email will not
-          automatically be published.
+          Share your feedback through the{" "}
+          <a className="text-link" href={business.contact.facebookHref}>
+            business Facebook page
+          </a>
+          . The owner may ask for permission to feature your words here. This
+          website does not accept review submissions.
         </p>
-        <PublicSubmissionForm kind="review" available={isIntakeAvailable()} />
       </section>
     </div>
   );

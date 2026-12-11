@@ -1,4 +1,4 @@
-// Accepted only by the loopback fixture server; never valid at hosted Auth.
+// Isolated sample records accepted only by the loopback fixture server.
 import { syntheticSession } from "../src/test/browser/owner-session.ts";
 const ownerSessions = new Map(
   ["populated", "empty", "unavailable"].map((state) => {
@@ -19,10 +19,43 @@ const enquiries = Array.from({ length: 25 }, (_, index) => ({
   closed_at: index >= 23 ? "2099-01-01T00:00:00Z" : null,
   retention_expires_at: index >= 23 ? "2099-04-01T00:00:00Z" : null,
 }));
+const reviewerNames = [
+  "Olivia Bennett",
+  "Daniel Hart",
+  "Priya Shah",
+  "Liam Cooper",
+  "Grace Wilson",
+  "Ethan Clarke",
+  "Amelia Ross",
+  "Noah Martin",
+  "Isla Turner",
+  "Jack Mitchell",
+  "Chloe Adams",
+  "Lucas Ward",
+  "Sophie Evans",
+  "Henry Collins",
+  "Mia Walker",
+  "Leo Harris",
+  "Emily Scott",
+  "Oscar Reed",
+  "Charlotte King",
+  "Thomas Green",
+  "Ava Brooks",
+  "William Lee",
+  "Zoe Parker",
+  "James Carter",
+  "Ruby Phillips",
+];
+const feedbackSamples = [
+  "The sticking back door now closes smoothly, and the new timber trim matches the hallway.",
+  "The pantry shelves fit neatly around the existing pipework. The kitchen was left clean and tidy.",
+  "Loose decking boards were replaced carefully and the gate was adjusted so it opens properly.",
+  "The hallway storage makes better use of a narrow space, with a neat finish around the skirting.",
+];
 const reviews = Array.from({ length: 25 }, (_, index) => ({
   id: `50000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
-  display_name: `Synthetic reviewer ${String(index + 1).padStart(2, "0")}`,
-  body: "Synthetic feedback, not a real customer testimonial.",
+  display_name: reviewerNames[index],
+  body: feedbackSamples[index % feedbackSamples.length],
   rating: index % 2 ? 4 : null,
   source: index % 2 ? "website" : "facebook",
   source_url:
@@ -57,6 +90,47 @@ export function serveOwnerFixture(request, response, url) {
   }
   if (url.pathname === "/rest/v1/rpc/is_admin" && request.method === "POST") {
     respond(response, session ? 200 : 401, !!fixture);
+    return true;
+  }
+  if (url.pathname === "/rest/v1/reviews" && request.method === "PATCH") {
+    if (!fixture) {
+      respond(response, 403, { message: "Owner access required" });
+      return true;
+    }
+    let body = "";
+    request.on("data", (chunk) => {
+      body += chunk;
+    });
+    request.on("end", () => {
+      try {
+        if (body.length > 16000) throw new Error();
+        const input = JSON.parse(body);
+        const row = reviews.find(
+          (value) => `eq.${value.id}` === url.searchParams.get("id"),
+        );
+        if (!row?.consent || row.source !== "facebook") {
+          respond(response, 403, { message: "Testimonial cannot be edited" });
+          return;
+        }
+        for (const key of Object.keys(input))
+          if (
+            ![
+              "display_name",
+              "body",
+              "source_url",
+              "consent",
+              "status",
+              "source",
+              "rating",
+            ].includes(key)
+          )
+            throw new Error();
+        Object.assign(row, input);
+        respond(response, 200, { id: row.id });
+      } catch {
+        respond(response, 422, { message: "Invalid sample update" });
+      }
+    });
     return true;
   }
   if (

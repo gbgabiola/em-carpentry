@@ -19,12 +19,8 @@ for (const route of routes) {
     await page.goto(route);
     await expect(page.locator("html")).toHaveAttribute("lang", "en-AU");
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    if (route === "/contact")
-      await expect(page.getByLabel("Your name", { exact: true })).toBeEnabled();
-    if (route === "/reviews")
-      await expect(
-        page.getByLabel("Your rating", { exact: true }),
-      ).toBeEnabled();
+    if (["/contact", "/reviews"].includes(route))
+      await expect(page.locator("form, input, textarea")).toHaveCount(0);
     for (const dark of [false, true]) {
       const toggle = page.getByRole("button", { name: /Dark mode/ });
       if ((await toggle.getAttribute("aria-pressed")) !== String(dark))
@@ -97,7 +93,7 @@ test("layouts reflow from 320px phone to desktop and at enlarged text", async ({
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/contact");
-    await expect(page.getByLabel("Your name", { exact: true })).toBeEnabled();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.evaluate(
       () => (document.documentElement.style.fontSize = "200%"),
     );
@@ -130,7 +126,7 @@ test("layouts reflow from 320px phone to desktop and at enlarged text", async ({
 test("protected pages redirect to sign-in without exposing owner content", async ({
   page,
 }) => {
-  await page.goto("/admin/enquiries");
+  await page.goto("/admin/projects");
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in.");
 });
@@ -169,7 +165,7 @@ test("saved theme is restored when an early theme attribute is lost", async ({
     });
   });
   await page.goto("/contact");
-  await expect(page.getByLabel("Your name", { exact: true })).toBeEnabled();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: /Dark mode/ })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -187,26 +183,26 @@ test("theme controls still work when browser storage is unavailable", async ({
     });
   });
   await page.goto("/contact");
-  await expect(page.getByLabel("Your name", { exact: true })).toBeEnabled();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const toggle = page.getByRole("button", { name: /Dark mode/ });
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("privacy notice follows runtime intake availability after a backend-free build", async ({
+test("privacy notice describes direct contact and the retained legacy records", async ({
   page,
 }) => {
   await page.goto("/privacy");
   await expect(
-    page.getByText("Online enquiry and review submissions are enabled.", {
-      exact: false,
-    }),
-  ).toBeVisible();
-  await expect(
     page.getByText(
-      "Online enquiry and review submissions are currently switched off.",
+      "This website does not collect enquiry or review submissions.",
       { exact: false },
     ),
-  ).toHaveCount(0);
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: "Earlier website submissions and backups",
+    }),
+  ).toBeVisible();
 });
