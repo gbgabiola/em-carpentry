@@ -31,11 +31,32 @@ npm run dev
 
 Website: http://localhost:3000. Owner access: /login.
 
+For the content API, keep a separate ignored .verification/content-api.env with
+the API values from .env.example. Set the restricted cms_api role’s pooled
+CMS_DATABASE_URL, direct DATABASE_URL_UNPOOLED, exact CMS_MIGRATION_HOST,
+CMS_OWNER_ID,
+CMS_ALLOWED_ORIGIN, CMS_BUILD_SECRET, NEON_AUTH_BASE_URL and NEON_AUTH_JWKS_URL.
+The migration target must be the separately selected em_carpentry database.
+
+```sh
+npm run api:generate -- --name=descriptive_change
+npm run api:migrate
+npm run api:dev
+```
+
+The local API listens on http://127.0.0.1:3121. Enable managed Neon Auth, disable
+public registration and provision the owner privately before deployment.
+Only that configured owner identity can manage content. Build requests use the
+server-only CMS_BUILD_SECRET to read published snapshots; visitors never receive
+this key. Creating a snapshot does not deploy the site.
+
 ## Workspace
 
 - src/app: public pages and private owner CMS.
 - src/features: content validation, data access and business operations.
 - src/components: shared interface components and layouts.
+- src/server/content-api: protected content API and publication snapshots.
+- db/migrations: the separate Neon content schema.
 - supabase/migrations: the current database schema and access policies.
 - src/test: isolated unit, integration and browser checks.
 
@@ -60,8 +81,9 @@ npm run check:backup -- /private/path/em-carpentry-export.json
 
 ## Hosting
 
-The current test deployment uses Netlify and Supabase. Configure backend values
-for both Builds and Functions. Keep the complete Netlify adapter build enabled.
+The current test deployment uses Netlify and Supabase. The separate content API
+targets Neon Functions, managed Neon Auth and a restricted PostgreSQL role.
+Configure the current backend values for both Builds and Functions. Keep the complete Netlify adapter build enabled.
 
 ```sh
 npm run deploy:preview

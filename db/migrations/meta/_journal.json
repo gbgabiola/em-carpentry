@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797028546655,
+      "tag": "0000_content_entries",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797028627362,
+      "tag": "0001_private_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797028736962,
+      "tag": "0002_testimonial_retention",
+      "breakpoints": true
+    }
+  ]
+}
