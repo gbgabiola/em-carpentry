@@ -4,6 +4,8 @@ Business portfolio and private owner CMS built with Next.js App Router, React, T
 
 Visitors browse services, projects and owner-curated testimonials, then contact the business by phone, email or Facebook. There are no visitor accounts or public submission forms. The CMS manages projects/photos, services, FAQs, testimonials, business details and account security.
 
+[![Repo Views](https://hits.sh/github.com/gbgabiola/em-carpentry.svg?label=Repo%20Views&color=78551c&labelColor=34271f)](https://hits.sh/github.com/gbgabiola/em-carpentry)
+
 - [Hosted test website](https://em-carpentry.netlify.app)
 - [Owner sign-in](https://em-carpentry.netlify.app/login)
 
