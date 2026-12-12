@@ -1,5 +1,7 @@
 export interface ContentApiConfig {
   buildSecret: string;
+  deploymentSecret?: string;
+  retentionTriggerEnabled?: boolean;
   ownerId: string;
   allowedOrigin: string;
   authBaseUrl: string;
@@ -11,6 +13,18 @@ export function contentApiConfig(
   const buildSecret = env.CMS_BUILD_SECRET;
   if (!buildSecret || !/^[a-f0-9]{64}$/.test(buildSecret))
     throw new Error("CMS_BUILD_SECRET must be a private 32-byte hex key.");
+  const deploymentSecret = env.CMS_DEPLOYMENT_SECRET;
+  if (
+    deploymentSecret &&
+    (!/^[a-f0-9]{64}$/.test(deploymentSecret) ||
+      deploymentSecret === buildSecret)
+  )
+    throw new Error("Configure a separate private deployment key.");
+  if (
+    env.CMS_RETENTION_TRIGGER_ENABLED &&
+    !["true", "false"].includes(env.CMS_RETENTION_TRIGGER_ENABLED)
+  )
+    throw new Error("Invalid retention trigger setting.");
   const ownerId = env.CMS_OWNER_ID?.trim();
   if (!ownerId || !/^[a-zA-Z0-9_-]{1,128}$/.test(ownerId))
     throw new Error("CMS_OWNER_ID is required.");
@@ -40,6 +54,8 @@ export function contentApiConfig(
     throw new Error("Configure matching HTTPS Auth and JWKS URLs.");
   return {
     buildSecret,
+    deploymentSecret,
+    retentionTriggerEnabled: env.CMS_RETENTION_TRIGGER_ENABLED === "true",
     ownerId,
     allowedOrigin: origin.origin,
     authBaseUrl: auth.href,

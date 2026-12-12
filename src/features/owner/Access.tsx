@@ -18,7 +18,7 @@ export function OwnerGate({ children }: { children: ReactNode }) {
           if (active) router.replace("/login");
           return;
         }
-        await api.publication();
+        await api.deployment();
         if (active) setAllowed(true);
       } catch (error) {
         if (active) {
@@ -95,7 +95,7 @@ export function OwnerLogin() {
         password: String(data.get("password")),
       });
       if (result.error) throw Error();
-      await api.publication();
+      await api.deployment();
       form.reset();
       router.replace("/admin");
     } catch (error) {

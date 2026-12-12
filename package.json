@@ -34,7 +34,8 @@
     "content:fetch": "node --env-file=.verification/content-build.env scripts/fetch-publication.mjs",
     "build:pages": "node scripts/build-pages.mjs",
     "preview:pages": "node scripts/serve-pages.mjs",
-    "test:pages": "node scripts/browser-tests.mjs test --config playwright.pages.config.ts"
+    "test:pages": "node scripts/browser-tests.mjs test --config playwright.pages.config.ts",
+    "confirm:pages": "node --env-file=.verification/content-deploy.env scripts/confirm-pages.mjs"
   },
   "dependencies": {
     "@neon/auth": "0.8.2",

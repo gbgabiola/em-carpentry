@@ -52,3 +52,19 @@ export const publications = cms.table("publications", {
     .defaultNow(),
 });
 export type ContentEntry = typeof entries.$inferSelect;
+
+export const siteDeployment = cms.table(
+  "site_deployment",
+  {
+    id: integer().primaryKey().default(1),
+    revision: integer().references(() => publications.revision),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+  },
+  (table) => [
+    check("one_site_deployment", sql`${table.id} = 1`),
+    check(
+      "deployment_confirmation",
+      sql`(${table.revision} is null) = (${table.confirmedAt} is null)`,
+    ),
+  ],
+);

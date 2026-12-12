@@ -1,12 +1,33 @@
-import { and, desc, eq, sql, isNull, gt, lte, or } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  sql,
+  isNull,
+  gt,
+  lte,
+  or,
+  inArray,
+  notInArray,
+} from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { entries, publications, type ContentEntry } from "./schema.ts";
+import {
+  entries,
+  publications,
+  siteDeployment,
+  type ContentEntry,
+} from "./schema.ts";
 import {
   publicContent,
   type EntryKind,
   type PublicContent,
 } from "./contracts.ts";
 
+export class PublicationUnavailableError extends Error {
+  constructor() {
+    super("Prepare a new publication before building.");
+  }
+}
 export interface PublicSnapshot {
   schemaVersion: 1;
   revision: number;
@@ -27,7 +48,9 @@ export interface ContentRepository {
   ): Promise<ContentEntry | null>;
   get(kind: EntryKind, id: string): Promise<ContentEntry | null>;
   purgeExpired(): Promise<void>;
-  snapshot(): Promise<PublicSnapshot>;
+  snapshot(revision?: number): Promise<PublicSnapshot>;
+  deployment(): Promise<{ revision: number; confirmedAt: string | null }>;
+  confirmDeployment(revision: number): Promise<boolean>;
   publish(): Promise<PublicSnapshot>;
 }
 function snapshot(row?: typeof publications.$inferSelect): PublicSnapshot {
@@ -51,9 +74,61 @@ export function contentRepository(
     isNull(entries.expiresAt),
     gt(entries.expiresAt, sql`now()`),
   );
+  async function eligibleTestimonials(
+    database: typeof db,
+    content: PublicContent,
+  ) {
+    const ids = content.testimonials.map((value) => String(value.id));
+    if (!ids.length) return true;
+    const rows = await database
+      .select({ id: entries.id })
+      .from(entries)
+      .where(
+        and(
+          eq(entries.kind, "testimonials"),
+          inArray(entries.id, ids),
+          retained,
+          sql`${entries.content}->>'status' = 'published'`,
+          sql`${entries.content}->>'consent' = 'true'`,
+        ),
+      );
+    return rows.length === new Set(ids).size;
+  }
   return {
     async purgeExpired() {
-      await db.delete(entries).where(lte(entries.expiresAt, sql`now()`));
+      await db.transaction(async (tx) => {
+        const [state] = await tx
+          .select()
+          .from(siteDeployment)
+          .where(eq(siteDeployment.id, 1))
+          .for("update");
+        const [active] = state?.revision
+          ? await tx
+              .select()
+              .from(publications)
+              .where(eq(publications.revision, state.revision))
+          : [];
+        const ids =
+          active?.content.testimonials.map((row) => String(row.id)) ?? [];
+        await tx
+          .delete(entries)
+          .where(
+            and(
+              lte(entries.expiresAt, sql`now()`),
+              ids.length ? notInArray(entries.id, ids) : undefined,
+            ),
+          );
+        await tx
+          .delete(publications)
+          .where(
+            and(
+              lte(publications.createdAt, sql`now()-interval '30 days'`),
+              state?.revision
+                ? sql`${publications.revision} <> ${state.revision}`
+                : undefined,
+            ),
+          );
+      });
     },
     async list(kind, page) {
       return db
@@ -71,9 +146,7 @@ export function contentRepository(
           kind,
           content,
           expiresAt:
-            kind === "testimonials" && content.status !== "published"
-              ? sql`now() + interval '30 days'`
-              : null,
+            kind === "testimonials" ? sql`now() + interval '30 days'` : null,
         })
         .returning();
       return row;
@@ -93,10 +166,6 @@ export function contentRepository(
           content,
           revision: sql`${entries.revision}+1`,
           updatedAt: sql`now()`,
-          expiresAt:
-            kind === "testimonials"
-              ? sql`case when ${content.status} = 'published' then null when ${entries.expiresAt} is not null then ${entries.expiresAt} else now() + interval '30 days' end`
-              : null,
         })
         .where(
           and(
@@ -109,13 +178,95 @@ export function contentRepository(
         .returning();
       return row ?? null;
     },
-    async snapshot() {
+    async snapshot(revision) {
+      const [state] = await db
+        .select()
+        .from(siteDeployment)
+        .where(eq(siteDeployment.id, 1));
       const [row] = await db
         .select()
         .from(publications)
+        .where(
+          and(
+            revision === undefined
+              ? undefined
+              : eq(publications.revision, revision),
+            or(
+              gt(publications.createdAt, sql`now()-interval '30 days'`),
+              state?.revision
+                ? eq(publications.revision, state.revision)
+                : undefined,
+            ),
+          ),
+        )
         .orderBy(desc(publications.revision))
         .limit(1);
+      if (
+        row &&
+        row.revision !== state?.revision &&
+        !(await eligibleTestimonials(db, row.content))
+      )
+        throw new PublicationUnavailableError();
       return snapshot(row);
+    },
+    async deployment() {
+      const [state] = await db
+        .select()
+        .from(siteDeployment)
+        .where(eq(siteDeployment.id, 1));
+      return {
+        revision: state?.revision ?? 0,
+        confirmedAt: state?.confirmedAt?.toISOString() ?? null,
+      };
+    },
+    async confirmDeployment(revision) {
+      return db.transaction(async (tx) => {
+        const [state] = await tx
+          .select()
+          .from(siteDeployment)
+          .where(eq(siteDeployment.id, 1))
+          .for("update");
+        if (!state || (state.revision ?? 0) > revision) return false;
+        const [row] = await tx
+          .select()
+          .from(publications)
+          .where(
+            and(
+              eq(publications.revision, revision),
+              or(
+                gt(publications.createdAt, sql`now()-interval '30 days'`),
+                eq(publications.revision, state.revision ?? 0),
+              ),
+            ),
+          )
+          .limit(1);
+        if (!row) return false;
+        if (state.revision === revision) return true;
+        if (!(await eligibleTestimonials(tx, row.content))) return false;
+        const ids = row.content.testimonials.map((value) => String(value.id));
+        if (ids.length)
+          await tx
+            .update(entries)
+            .set({ expiresAt: null })
+            .where(
+              and(eq(entries.kind, "testimonials"), inArray(entries.id, ids)),
+            );
+        await tx
+          .update(entries)
+          .set({ expiresAt: sql`now()+interval '30 days'` })
+          .where(
+            and(
+              eq(entries.kind, "testimonials"),
+              isNull(entries.expiresAt),
+              ids.length ? notInArray(entries.id, ids) : undefined,
+            ),
+          );
+        await tx
+          .update(siteDeployment)
+          .set({ revision, confirmedAt: sql`now()` })
+          .where(eq(siteDeployment.id, 1));
+        return true;
+      });
     },
     async publish() {
       return db.transaction(async (tx) => {

@@ -124,6 +124,14 @@ export function ownerApi(
       );
       return entry(z.object({ entry: z.unknown() }).parse(result).entry, kind);
     },
+    async deployment() {
+      return z
+        .strictObject({
+          revision: z.number().int().min(0),
+          confirmedAt: z.iso.datetime().nullable(),
+        })
+        .parse(await call("/admin/deployment"));
+    },
     async publication() {
       return parsePublication(await call("/admin/publication"));
     },

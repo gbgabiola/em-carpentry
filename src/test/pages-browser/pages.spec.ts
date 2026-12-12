@@ -86,6 +86,8 @@ async function isolated(page: Page, denied = false) {
     }
     if (!signedIn) return reply({ error: "Sign in" }, 401);
     if (denied) return reply({ error: "Owner only" }, 403);
+    if (url.pathname === "/admin/deployment")
+      return reply({ revision: 0, confirmedAt: null });
     if (url.pathname === "/admin/publication") return reply(snapshot);
     if (url.pathname === "/admin/publications")
       return reply({ ...snapshot, revision: ++revision }, 201);
@@ -160,6 +162,13 @@ test("exported public pages and filters browse without an API or auth request", 
   await page.goto("/reviews/");
   await expect(page.getByText("Grace Wilson", { exact: true })).toBeVisible();
   expect(calls).toEqual([]);
+  const manifest = await page.request.get("/publication.json");
+  expect(manifest.status()).toBe(200);
+  expect(await manifest.json()).toMatchObject({
+    schemaVersion: 1,
+    revision: 8,
+    sha256: expect.stringMatching(/^[a-f0-9]{64}$/),
+  });
   for (const path of [
     "/api/reviews/",
     "/admin/export/",
@@ -178,6 +187,9 @@ test("owner login survives reload, saves drafts, retains conflicts and prepares 
   await login(page);
   await expect(
     page.getByRole("heading", { name: "Dashboard", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("No website deployment has been confirmed yet."),
   ).toBeVisible();
   await page.reload();
   await expect(

@@ -1,3 +1,4 @@
+import { publicationManifest } from "../src/server/content-api/deployment.ts";
 import {
   cp,
   mkdir,
@@ -183,12 +184,18 @@ try {
   }
   await verify(output);
   await writeFile(
+    join(output, "publication.json"),
+    JSON.stringify(publicationManifest(snapshot)),
+  );
+  await writeFile(
     join(output, "_headers"),
     `/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 ${process.env.SITE_INDEXING_ENABLED === "true" ? "" : "  X-Robots-Tag: noindex, nofollow\n"}
+/publication.json
+  Cache-Control: no-store
 /admin/*
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow

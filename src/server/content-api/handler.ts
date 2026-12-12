@@ -1,8 +1,17 @@
+import { parseTriggerDelivery } from "@neon/functions/triggers";
+import {
+  readSmallJson,
+  publicationManifest,
+  confirmPublishedManifest,
+} from "./deployment.ts";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { entryKindSchema, parseContent } from "./contracts.ts";
 import type { ContentApiConfig } from "./config.ts";
-import type { ContentRepository } from "./repository.ts";
+import {
+  PublicationUnavailableError,
+  type ContentRepository,
+} from "./repository.ts";
 
 export const maxContentBytes = 65536;
 class RequestError extends Error {
@@ -59,6 +68,7 @@ export function createContentApi(
   config: ContentApiConfig,
   repository: ContentRepository,
   verifyToken: (token: string) => Promise<string>,
+  siteRequest: typeof fetch = fetch,
 ) {
   return async (request: Request): Promise<Response> => {
     const headers = new Headers({
@@ -111,6 +121,88 @@ export function createContentApi(
           return json({ error: "Build access is required." }, 401);
         return json(await repository.snapshot());
       }
+      if (path === "/internal/retention") {
+        if (!config.retentionTriggerEnabled)
+          return json({ error: "Not found." }, 404);
+        if (request.method !== "POST")
+          return json({ error: "Method is not available." }, 405);
+        if (origin || !request.headers.get("x-neon-trigger-invocation-id"))
+          return json({ error: "Trusted trigger delivery is required." }, 401);
+        let body: unknown;
+        try {
+          body = await readSmallJson(request);
+        } catch {
+          return json({ error: "Invalid trigger delivery." }, 400);
+        }
+        const parsed = parseTriggerDelivery({ headers: request.headers, body });
+        if (
+          !parsed.ok ||
+          parsed.invocation.type !== "schedule" ||
+          parsed.invocation.trigger.name !== "cms-retention"
+        )
+          return json(
+            { error: "Trusted retention schedule is required." },
+            401,
+          );
+        await repository.purgeExpired();
+        return json({ ok: true });
+      }
+      if (path === "/ops/deployment") {
+        const key = request.headers.get("x-deployment-key");
+        if (
+          !config.deploymentSecret ||
+          !key ||
+          !/^[a-f0-9]{64}$/.test(key) ||
+          !timingSafeEqual(
+            Buffer.from(key),
+            Buffer.from(config.deploymentSecret),
+          )
+        )
+          return json(
+            { error: "Deployment confirmation requires its private key." },
+            401,
+          );
+        if (request.method !== "POST")
+          return json({ error: "Method is not available." }, 405);
+        if (
+          !request.headers.get("content-type")?.startsWith("application/json")
+        )
+          return json({ error: "Use a JSON request." }, 415);
+        let input: unknown;
+        try {
+          input = await readSmallJson(request);
+        } catch {
+          return json({ error: "Invalid deployment confirmation." }, 400);
+        }
+        const { revision } = z
+          .strictObject({
+            revision: z.number().int().positive().max(2147483647),
+          })
+          .parse(input);
+        const publication = await repository.snapshot(revision);
+        if (publication.revision !== revision)
+          return json({ error: "Publication is not available." }, 404);
+        if (
+          !(await confirmPublishedManifest(
+            config.allowedOrigin,
+            publicationManifest(publication),
+            siteRequest,
+          ))
+        )
+          return json(
+            { error: "The published website does not match this publication." },
+            409,
+          );
+        if (!(await repository.confirmDeployment(revision)))
+          return json(
+            {
+              error:
+                "This publication is no longer eligible for deployment confirmation.",
+            },
+            409,
+          );
+        return json(await repository.deployment());
+      }
       if (!path.startsWith("/admin/"))
         return json({ error: "Not found." }, 404);
       const authorization = request.headers.get("authorization");
@@ -125,6 +217,8 @@ export function createContentApi(
       if (subject !== config.ownerId)
         return json({ error: "Owner access is required." }, 403);
       await repository.purgeExpired();
+      if (path === "/admin/deployment" && request.method === "GET")
+        return json(await repository.deployment());
       if (path === "/admin/publication" && request.method === "GET")
         return json(await repository.snapshot());
       if (path === "/admin/publications" && request.method === "POST")
@@ -175,6 +269,8 @@ export function createContentApi(
       }
       return json({ error: "Method is not available." }, 405);
     } catch (error) {
+      if (error instanceof PublicationUnavailableError)
+        return json({ error: error.message }, 409);
       if (error instanceof RequestError)
         return json({ error: error.message }, error.status);
       if (error instanceof z.ZodError)

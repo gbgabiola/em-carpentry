@@ -34,8 +34,11 @@ Website: http://localhost:3000. Owner access: /login.
 For the content API, keep a separate ignored .verification/content-api.env with
 the API values from .env.example. Set the restricted cms_api role’s pooled
 CMS_DATABASE_URL, direct DATABASE_URL_UNPOOLED, exact CMS_MIGRATION_HOST,
-CMS_OWNER_ID, CMS_ALLOWED_ORIGIN, CMS_BUILD_SECRET, NEON_AUTH_BASE_URL and NEON_AUTH_JWKS_URL.
+CMS_OWNER_ID, CMS_ALLOWED_ORIGIN, CMS_BUILD_SECRET, CMS_DEPLOYMENT_SECRET,
+NEON_AUTH_BASE_URL and NEON_AUTH_JWKS_URL.
 The migration target must be the separately selected em_carpentry database.
+Create the restricted cms_api role before applying migrations; its deployment
+state permissions are enforced by the migration.
 
 ```sh
 npm run api:generate -- --name=descriptive_change
@@ -139,6 +142,25 @@ The static CMS supports content editing, revision checks, password changes and
 publication preparation. Photo file uploads and automatic deployment after a
 publication are not connected yet. Keep the current deployment until those
 workflows and hosted sign-in have been verified.
+
+After an approved Pages deployment, keep CMS_API_URL and the separate
+CMS_DEPLOYMENT_SECRET in .verification/content-deploy.env and confirm it:
+
+```sh
+npm run confirm:pages
+```
+
+The API checks the website's publication.json against the stored publication
+before recording it as deployed. A prepared build alone does not change live
+status or extend testimonial retention. Pending testimonials expire after 30
+days; obsolete publication snapshots are rotated after 30 days while the
+confirmed live publication remains available.
+
+Set CMS_RETENTION_TRIGGER_ENABLED=true only when deploying the API on native
+Neon Functions. It enables the cms-retention hourly trigger at minute 17 and
+its private delivery route. Neon's proxy authenticates trigger headers; this
+mode must stay disabled on other servers. Authenticated dashboard requests also
+run cleanup. Paused services or outages can delay deletion.
 
 ## License
 

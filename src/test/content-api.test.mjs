@@ -64,6 +64,9 @@ test("content API configuration refuses missing owner identity and unsafe origin
   };
   for (const change of [
     { CMS_BUILD_SECRET: "short" },
+    { CMS_DEPLOYMENT_SECRET: config.buildSecret },
+    { CMS_DEPLOYMENT_SECRET: "short" },
+    { CMS_RETENTION_TRIGGER_ENABLED: "yes" },
     { CMS_OWNER_ID: "" },
     { CMS_ALLOWED_ORIGIN: "http://example.test" },
     { CMS_ALLOWED_ORIGIN: "https://example.test/path" },
@@ -633,6 +636,10 @@ test("secure content API works against the generated PostgreSQL migrations", asy
       try {
         await assert.rejects(
           db.query("select * from cms.entries"),
+          /permission denied/,
+        );
+        await assert.rejects(
+          db.query("select * from cms.site_deployment"),
           /permission denied/,
         );
       } finally {

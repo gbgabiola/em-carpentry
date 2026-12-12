@@ -114,7 +114,7 @@ export default async function PrivacyPage() {
         </p>
         <p>
           {staticSite
-            ? "Unpublished testimonials expire after 30 days and are removed on the next authorised dashboard request. Earlier submissions remain in the separate legacy backend under its existing cleanup schedule."
+            ? "Unpublished testimonials expire after 30 days. Authorised dashboard requests remove expired records, and an hourly cleanup task does so when enabled. Outages or paused services can delay deletion. Obsolete publication copies are rotated after 30 days; the confirmed live publication remains while displayed. Earlier submissions remain in the separate legacy backend under its existing cleanup schedule."
             : "Cleanup runs hourly while the current backend is active; an outage or pause can delay deletion."}{" "}
           Downloaded website backups are rotated manually after{" "}
           {retention.backupDays} days. Removing submission forms does not delete

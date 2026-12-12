@@ -1,11 +1,31 @@
 import { defineConfig } from "@neon/config/v1";
 export default defineConfig({
   auth: true,
+  triggers: {
+    "cms-retention": {
+      type: "schedule",
+      function: "cms",
+      cron: "17 * * * *",
+      functionPath: "/internal/retention",
+      enabled: process.env.CMS_RETENTION_TRIGGER_ENABLED === "true",
+    },
+  },
   functions: {
     cms: {
       name: "EM Carpentry content API",
       source: "src/server/content-api/index.ts",
       env: {
+        CMS_DEPLOYMENT_SECRET: {
+          value: process.env.CMS_DEPLOYMENT_SECRET,
+          required: true,
+        },
+        CMS_RETENTION_TRIGGER_ENABLED: {
+          required: true,
+          value:
+            process.env.CMS_RETENTION_TRIGGER_ENABLED === "true"
+              ? "true"
+              : "false",
+        },
         CMS_BUILD_SECRET: {
           value: process.env.CMS_BUILD_SECRET,
           required: true,

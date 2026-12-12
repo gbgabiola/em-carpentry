@@ -22,6 +22,20 @@
       "when": 1797028736962,
       "tag": "0002_testimonial_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797098831794,
+      "tag": "0003_site_deployment",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797099439485,
+      "tag": "0004_deployment_permissions",
+      "breakpoints": true
     }
   ]
 }

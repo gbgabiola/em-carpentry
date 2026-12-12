@@ -453,6 +453,13 @@ export function Collection({
         Save drafts first. Changes appear on the website after a new publication
         is deployed.
       </p>
+      {kind === "testimonials" && (
+        <p>
+          Unpublished testimonials are removed after 30 days. Marking feedback
+          ready or preparing a publication does not extend that deadline until
+          website deployment is confirmed.
+        </p>
+      )}
       <button
         type="button"
         className="text-link"
@@ -539,6 +546,29 @@ export function ContentWorkspace() {
   );
 }
 export function OwnerDashboard() {
+  const [deployment, setDeployment] = useState(
+    "Checking published website status…",
+  );
+  useEffect(() => {
+    let active = true;
+    ownerServices()
+      .api.deployment()
+      .then((result) => {
+        if (active)
+          setDeployment(
+            result.revision
+              ? `Published website: publication ${result.revision}.`
+              : "No website deployment has been confirmed yet.",
+          );
+      })
+      .catch(() => {
+        if (active)
+          setDeployment("Published website status is currently unavailable.");
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   async function publish() {
@@ -577,6 +607,7 @@ export function OwnerDashboard() {
       </div>
       <section className="cms-notice">
         <h2>Prepare website content</h2>
+        <p>{deployment}</p>
         <p>
           Only entries marked ready for publication are included. Preparing a
           publication does not deploy the website.
