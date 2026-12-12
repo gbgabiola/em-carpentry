@@ -1,3 +1,5 @@
+import { PortfolioBrowser } from "@/components/projects/PortfolioBrowser";
+import { getPublication } from "@/features/content/publication";
 import Link from "next/link";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { PageIntro } from "@/components/sections/PageIntro";
@@ -14,6 +16,21 @@ export default async function ProjectsPage({
 }: {
   searchParams: Promise<{ q?: string; category?: string; page?: string }>;
 }) {
+  if (process.env.SITE_OUTPUT === "static") {
+    const publication = await getPublication();
+    if (!publication) throw new Error("Static pages require a publication.");
+    return (
+      <div className="page-stack">
+        <PageIntro
+          eyebrow="The portfolio"
+          title="See the details."
+          description="Completed work, the spaces behind it and the details that make a difference."
+        />
+        <PortfolioBrowser projects={publication.projects} />
+        <ContactCta />
+      </div>
+    );
+  }
   const search = await searchParams;
   const query =
     typeof search.q === "string" ? search.q.trim().slice(0, 100) : "";

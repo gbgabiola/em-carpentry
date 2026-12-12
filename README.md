@@ -34,8 +34,7 @@ Website: http://localhost:3000. Owner access: /login.
 For the content API, keep a separate ignored .verification/content-api.env with
 the API values from .env.example. Set the restricted cms_api role’s pooled
 CMS_DATABASE_URL, direct DATABASE_URL_UNPOOLED, exact CMS_MIGRATION_HOST,
-CMS_OWNER_ID,
-CMS_ALLOWED_ORIGIN, CMS_BUILD_SECRET, NEON_AUTH_BASE_URL and NEON_AUTH_JWKS_URL.
+CMS_OWNER_ID, CMS_ALLOWED_ORIGIN, CMS_BUILD_SECRET, NEON_AUTH_BASE_URL and NEON_AUTH_JWKS_URL.
 The migration target must be the separately selected em_carpentry database.
 
 ```sh
@@ -53,9 +52,9 @@ this key. Creating a snapshot does not deploy the site.
 For public-page snapshot mode, set CMS_CONTENT_SOURCE=snapshot, CMS_API_URL to
 the HTTPS API origin and CMS_BUILD_SECRET in the private build environment.
 `npm run build` downloads and validates the publication before building; failed
-requests or invalid content stop the build. The current owner dashboard continues
-to use Supabase. This mode prepares the public data source; it does not enable
-Next.js static export or deploy to Cloudflare Pages.
+requests or invalid content stop the build. The current Netlify owner dashboard
+continues to use Supabase. The separate Pages artifact uses browser-based Neon Auth and
+the protected content API.
 
 For local snapshot development, put those three values in the ignored
 .verification/content-build.env and run:
@@ -100,7 +99,8 @@ npm run check:backup -- /private/path/em-carpentry-export.json
 
 The current test deployment uses Netlify and Supabase. The separate content API
 targets Neon Functions, managed Neon Auth and a restricted PostgreSQL role.
-Configure the current backend values for both Builds and Functions. Keep the complete Netlify adapter build enabled.
+Configure the current backend values for both Builds and Functions. Keep the
+complete Netlify adapter build enabled.
 
 ```sh
 npm run deploy:preview
@@ -113,6 +113,32 @@ Use npm run deploy:preview -- --prod only for an authorised base-URL update.
 Download private JSON exports and photo files separately, store them outside
 Git/public assets and rotate backups after 30 days. Publish only approved
 photos and genuine testimonials with permission and attribution.
+
+For a Cloudflare Pages artifact, set NEXT_PUBLIC_NEON_AUTH_URL to the managed
+Auth base URL and NEXT_PUBLIC_CMS_API_URL to the same API origin as CMS_API_URL.
+These two endpoint URLs are public; database credentials and CMS_BUILD_SECRET
+stay private. Disable public registration at the provider, provision the sole
+owner privately and configure the allowed site origin before enabling access.
+
+```sh
+npm run build:pages
+npm run preview:pages
+```
+
+The Pages build stages the static routes in an ignored temporary directory and
+writes HTML, CSS, JavaScript and assets to out. Cloudflare's build command is
+npm run build:pages and its output directory is out. No Pages Functions or
+Next.js runtime is included. preview:pages serves the artifact on loopback port
+3110. test:pages exercises it with isolated auth/API fixtures.
+
+An explicit offline publication can be built with build:pages -- --publication
+/private/path/publication.json. It must be a validated publication snapshot,
+not a private legacy export. No build command deploys the website.
+
+The static CMS supports content editing, revision checks, password changes and
+publication preparation. Photo file uploads and automatic deployment after a
+publication are not connected yet. Keep the current deployment until those
+workflows and hosted sign-in have been verified.
 
 ## License
 

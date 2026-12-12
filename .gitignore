@@ -34,3 +34,6 @@ supabase/.branches/
 playwright-report/
 test-results/
 !db/migrations/*.sql
+
+# Local Cloudflare state
+.wrangler/

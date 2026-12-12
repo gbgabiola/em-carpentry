@@ -31,9 +31,13 @@
     "api:generate": "drizzle-kit generate",
     "api:dev": "node --env-file=.verification/content-api.env scripts/serve-content-api.mjs",
     "api:migrate": "node --env-file=.verification/content-api.env scripts/migrate-content-api.mjs",
-    "content:fetch": "node --env-file=.verification/content-build.env scripts/fetch-publication.mjs"
+    "content:fetch": "node --env-file=.verification/content-build.env scripts/fetch-publication.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "preview:pages": "node scripts/serve-pages.mjs",
+    "test:pages": "node scripts/browser-tests.mjs test --config playwright.pages.config.ts"
   },
   "dependencies": {
+    "@neon/auth": "0.8.2",
     "@neon/config": "1.14.20",
     "@neon/functions": "0.11.0",
     "@supabase/ssr": "0.12.7",
@@ -68,6 +72,12 @@
   "overrides": {
     "@esbuild-kit/core-utils": {
       "esbuild": "0.28.2"
+    },
+    "@neon/auth": {
+      "better-auth": "1.7.12",
+      "@better-auth/core": "1.7.12",
+      "@better-auth/oauth-provider": "1.7.12",
+      "better-call": "1.4.4"
     }
   }
 }
