@@ -1,5 +1,12 @@
 "use client";
-import { useEffect, useState, useId, type FormEvent } from "react";
+import { PhotoLibrary, PrivatePhotoPreview } from "./PhotoLibrary";
+import {
+  useEffect,
+  useState,
+  useId,
+  type FormEvent,
+  type ChangeEvent,
+} from "react";
 import Link from "next/link";
 import { ownerServices } from "./auth";
 import type { OwnerEntry } from "./api";
@@ -90,6 +97,7 @@ function defaults(kind: EntryKind): Record<string, unknown> {
     Object.assign(value, {
       featured: false,
       comparison_enabled: false,
+      photo_publication_confirmed: false,
       images: [],
     });
   if (kind === "testimonials")
@@ -105,10 +113,12 @@ function Editor({
   kind,
   entry,
   onSaved,
+  photosEnabled = false,
 }: {
   kind: EntryKind;
   entry?: OwnerEntry;
   onSaved: () => void;
+  photosEnabled?: boolean;
 }) {
   const formId = useId();
   const [value, setValue] = useState<Record<string, unknown>>(
@@ -116,6 +126,43 @@ function Editor({
   );
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  async function upload(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setMessage("Uploading privately…");
+    try {
+      const photo = await ownerServices().api.uploadPhoto(file);
+      setValue((previous) => ({
+        ...previous,
+        photo_publication_confirmed: false,
+        images: [
+          ...((previous.images as unknown[]) ?? []),
+          {
+            id: photo.id,
+            private: true,
+            width: photo.width,
+            height: photo.height,
+            alt: "",
+            role: "gallery",
+          },
+        ],
+      }));
+      setMessage("Uploaded privately. Add a description and save the project.");
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Photo upload was not confirmed.",
+      );
+    } finally {
+      setUploading(false);
+      input.value = "";
+    }
+  }
+
   const update = (name: string, next: unknown) =>
     setValue((previous) => ({ ...previous, [name]: next }));
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -147,7 +194,8 @@ function Editor({
   }
   const images = (value.images ?? []) as {
     id: string;
-    src: string;
+    src?: string;
+    private?: boolean;
     alt: string;
     width: number;
     height: number;
@@ -293,12 +341,37 @@ function Editor({
           <fieldset>
             <legend>Approved project photos</legend>
             <p>
-              Add public photo links from your photo library. Uploading new
-              files will be available after the photo library is connected.
+              Upload JPEG, PNG or WebP photos up to 4 MiB. Draft uploads stay
+              private; approved photos are copied into the published website
+              build.
             </p>
+            <label>
+              Upload a private project photo
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={
+                  !photosEnabled || busy || uploading || images.length >= 40
+                }
+                onChange={upload}
+              />
+            </label>
+            <label className="checkbox-label">
+              <input
+                type="checkbox"
+                checked={!!value.photo_publication_confirmed}
+                onChange={(event) =>
+                  update("photo_publication_confirmed", event.target.checked)
+                }
+              />
+              I have permission to publish these uploaded photos on the website.
+            </label>
             {images.map((image, index) => (
               <fieldset key={image.id}>
                 <legend>Photo {index + 1}</legend>
+                {image.private && (
+                  <PrivatePhotoPreview id={image.id} alt={image.alt} />
+                )}
                 {[
                   {
                     name: "src",
@@ -308,35 +381,43 @@ function Editor({
                   { name: "alt", label: "Photo description", type: "text" },
                   { name: "width", label: "Width in pixels", type: "number" },
                   { name: "height", label: "Height in pixels", type: "number" },
-                ].map((field) => (
-                  <label key={field.name}>
-                    {field.label}
-                    <input
-                      required
-                      type={field.type}
-                      min={field.type === "number" ? 1 : undefined}
-                      max={field.type === "number" ? 1600 : undefined}
-                      maxLength={field.name === "alt" ? 250 : 2048}
-                      value={image[field.name as keyof typeof image]}
-                      onChange={(e) =>
-                        update(
-                          "images",
-                          images.map((item, i) =>
-                            i === index
-                              ? {
-                                  ...item,
-                                  [field.name]:
-                                    field.type === "number"
-                                      ? Number(e.target.value)
-                                      : e.target.value,
-                                }
-                              : item,
-                          ),
-                        )
-                      }
-                    />
-                  </label>
-                ))}
+                ]
+                  .filter((field) => !(image.private && field.name === "src"))
+                  .map((field) => (
+                    <label key={field.name}>
+                      {field.label}
+                      <input
+                        required
+                        type={field.type}
+                        min={field.type === "number" ? 1 : undefined}
+                        max={field.type === "number" ? 1600 : undefined}
+                        maxLength={field.name === "alt" ? 250 : 2048}
+                        value={String(
+                          image[field.name as keyof typeof image] ?? "",
+                        )}
+                        readOnly={
+                          !!image.private &&
+                          ["width", "height"].includes(field.name)
+                        }
+                        onChange={(e) =>
+                          update(
+                            "images",
+                            images.map((item, i) =>
+                              i === index
+                                ? {
+                                    ...item,
+                                    [field.name]:
+                                      field.type === "number"
+                                        ? Number(e.target.value)
+                                        : e.target.value,
+                                  }
+                                : item,
+                            ),
+                          )
+                        }
+                      />
+                    </label>
+                  ))}
                 <label>
                   Photo role
                   <select
@@ -395,7 +476,11 @@ function Editor({
         </>
       )}
       {message && <p role="status">{message}</p>}
-      <button type="submit" className="button button-primary" disabled={busy}>
+      <button
+        type="submit"
+        className="button button-primary"
+        disabled={busy || uploading}
+      >
         {busy
           ? "Saving…"
           : entry
@@ -417,6 +502,22 @@ export function Collection({
   nested?: boolean;
 }) {
   const [entries, setEntries] = useState<OwnerEntry[]>([]);
+  const [photosEnabled, setPhotosEnabled] = useState(false);
+  useEffect(() => {
+    if (kind !== "projects") return;
+    let active = true;
+    ownerServices()
+      .api.photoStatus()
+      .then((result) => {
+        if (active) setPhotosEnabled(result.enabled);
+      })
+      .catch(() => {
+        if (active) setPhotosEnabled(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [kind]);
   const [page, setPage] = useState(1);
   const [hasNext, setHasNext] = useState(false);
   const [version, setVersion] = useState(0);
@@ -449,6 +550,9 @@ export function Collection({
   return (
     <section className="page-stack">
       {nested ? <h2>{title}</h2> : <h1>{title}</h1>}
+      {kind === "projects" && (
+        <PhotoLibrary key={version} enabled={photosEnabled} />
+      )}
       <p>
         Save drafts first. Changes appear on the website after a new publication
         is deployed.
@@ -485,7 +589,11 @@ export function Collection({
               <h2>
                 {kind === "settings" ? "Business details" : "Add an entry"}
               </h2>
-              <Editor kind={kind} onSaved={refresh} />
+              <Editor
+                kind={kind}
+                onSaved={refresh}
+                photosEnabled={photosEnabled}
+              />
             </section>
           )}
           <section>
@@ -508,7 +616,12 @@ export function Collection({
                   )}{" "}
                   {entry.content.status ? `· ${entry.content.status}` : ""}
                 </summary>
-                <Editor kind={kind} entry={entry} onSaved={refresh} />
+                <Editor
+                  kind={kind}
+                  entry={entry}
+                  onSaved={refresh}
+                  photosEnabled={photosEnabled}
+                />
               </details>
             ))}
           </section>

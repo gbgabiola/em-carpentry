@@ -54,9 +54,10 @@ export default async function PrivacyPage() {
         {staticSite ? (
           <p>
             The website is hosted by Cloudflare Pages. Neon stores business
-            content and the owner's account in the Singapore project; approved
-            public project photos are delivered by Cloudinary. Provider
-            processing and support can involve countries outside Australia. See{" "}
+            content and the owner's account in the Singapore project. Draft
+            project photos are stored privately in Cloudinary, and approved
+            copies are served with the static website. Provider processing and
+            support can involve countries outside Australia. See{" "}
             <a
               className="text-link"
               href="https://www.cloudflare.com/privacypolicy/"

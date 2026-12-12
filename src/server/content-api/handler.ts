@@ -1,3 +1,6 @@
+import { PhotoError } from "./photo-repository.ts";
+import type { PhotoService } from "./photos.ts";
+import { staticPhotoPath } from "../../lib/images/publication.ts";
 import { parseTriggerDelivery } from "@neon/functions/triggers";
 import {
   readSmallJson,
@@ -69,6 +72,7 @@ export function createContentApi(
   repository: ContentRepository,
   verifyToken: (token: string) => Promise<string>,
   siteRequest: typeof fetch = fetch,
+  photoLibrary?: PhotoService,
 ) {
   return async (request: Request): Promise<Response> => {
     const headers = new Headers({
@@ -94,11 +98,14 @@ export function createContentApi(
         .map((value) => value.trim())
         .filter(Boolean);
       if (
-        !["GET", "POST", "PUT"].includes(method ?? "") ||
+        !["GET", "POST", "PUT", "DELETE"].includes(method ?? "") ||
         requested.some((name) => !allowed.includes(name))
       )
         return json({ error: "Preflight is not allowed." }, 403);
-      headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
+      headers.set(
+        "Access-Control-Allow-Methods",
+        "GET, POST, PUT, DELETE, OPTIONS",
+      );
       headers.set("Access-Control-Allow-Headers", allowed.join(", "));
       headers.set("Access-Control-Expose-Headers", "ETag");
       return new Response(null, { status: 204, headers });
@@ -120,6 +127,41 @@ export function createContentApi(
         )
           return json({ error: "Build access is required." }, 401);
         return json(await repository.snapshot());
+      }
+      const buildPhoto = path.match(/^\/build\/photos\/([^/]+)$/);
+      if (buildPhoto && request.method === "GET") {
+        const key = request.headers.get("x-build-key");
+        if (
+          !key ||
+          !/^[a-f0-9]{64}$/.test(key) ||
+          !timingSafeEqual(Buffer.from(key), Buffer.from(config.buildSecret))
+        )
+          return json({ error: "Build access is required." }, 401);
+        if (!photoLibrary)
+          return json({ error: "Photo library is not configured." }, 503);
+        const id = z.uuid().safeParse(buildPhoto[1]);
+        const values = url.searchParams.getAll("revision");
+        const raw = values[0] ?? "";
+        if (
+          !id.success ||
+          values.length !== 1 ||
+          !/^[1-9]\d{0,9}$/.test(raw) ||
+          Number(raw) > 2147483647
+        )
+          return json({ error: "Invalid photo publication." }, 400);
+        const publication = await repository.snapshot(Number(raw));
+        if (publication.revision !== Number(raw))
+          return json({ error: "Photo publication is unavailable." }, 404);
+        const found = publication.content.projects
+          .flatMap((project) => project.images as { id: string; src: string }[])
+          .find((image) => image.id === id.data);
+        if (!found)
+          return json({ error: "Photo is not in this publication." }, 404);
+        const { row, bytes } = await photoLibrary.read(id.data);
+        if (found.src !== staticPhotoPath(row.id, row.sha256))
+          return json({ error: "Photo does not match this publication." }, 409);
+        headers.set("Content-Type", "image/webp");
+        return new Response(new Uint8Array(bytes), { headers });
       }
       if (path === "/internal/retention") {
         if (!config.retentionTriggerEnabled)
@@ -217,6 +259,39 @@ export function createContentApi(
       if (subject !== config.ownerId)
         return json({ error: "Owner access is required." }, 403);
       await repository.purgeExpired();
+      if (path === "/admin/photos/status" && request.method === "GET")
+        return json({ enabled: !!photoLibrary });
+      if (path === "/admin/photos") {
+        if (!photoLibrary)
+          return json({ error: "Photo library is not configured." }, 503);
+        if (request.method === "POST")
+          return json({ photo: await photoLibrary.upload(request) }, 201);
+        if (request.method === "GET") {
+          const values = url.searchParams.getAll("page");
+          const page = values[0] ?? "1";
+          if (values.length > 1 || !/^[1-9]\d{0,3}$/.test(page))
+            return json({ error: "Invalid photo page." }, 400);
+          return json(await photoLibrary.list(Number(page)));
+        }
+        return json({ error: "Method is not available." }, 405);
+      }
+      const photoMatch = path.match(/^\/admin\/photos\/([^/]+)$/);
+      if (photoMatch) {
+        if (!photoLibrary)
+          return json({ error: "Photo library is not configured." }, 503);
+        const id = z.uuid().safeParse(photoMatch[1]);
+        if (!id.success) return json({ error: "Photo is unavailable." }, 404);
+        if (request.method === "GET") {
+          const { bytes } = await photoLibrary.read(id.data);
+          headers.set("Content-Type", "image/webp");
+          return new Response(new Uint8Array(bytes), { headers });
+        }
+        if (request.method === "DELETE") {
+          await photoLibrary.remove(id.data);
+          return new Response(null, { status: 204, headers });
+        }
+        return json({ error: "Method is not available." }, 405);
+      }
       if (path === "/admin/deployment" && request.method === "GET")
         return json(await repository.deployment());
       if (path === "/admin/publication" && request.method === "GET")
@@ -269,6 +344,8 @@ export function createContentApi(
       }
       return json({ error: "Method is not available." }, 405);
     } catch (error) {
+      if (error instanceof PhotoError)
+        return json({ error: error.message }, error.status);
       if (error instanceof PublicationUnavailableError)
         return json({ error: error.message }, 409);
       if (error instanceof RequestError)

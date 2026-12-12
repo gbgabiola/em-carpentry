@@ -1,4 +1,4 @@
-import { contentSchemas } from "./contracts.ts";
+import { contentSchemas, publicImageSchema } from "./contracts.ts";
 import type { parsePublication } from "./publication.ts";
 import type {
   Project,
@@ -11,9 +11,14 @@ export function publicationView(snapshot: ReturnType<typeof parsePublication>) {
   const date = snapshot.generatedAt ?? "1970-01-01T00:00:00.000Z";
   const projects: (Project & { images: ProjectImage[] })[] =
     snapshot.content.projects.map(({ id: entryId, ...value }) => {
-      const { images, ...project } = contentSchemas.projects.parse({
+      const {
+        images,
+        photo_publication_confirmed: _photoConfirmed,
+        ...project
+      } = contentSchemas.projects.parse({
         ...value,
         status: "published",
+        photo_publication_confirmed: true,
       });
       const id = String(entryId);
       return {
@@ -21,13 +26,16 @@ export function publicationView(snapshot: ReturnType<typeof parsePublication>) {
         id,
         created_at: date,
         updated_at: date,
-        images: images.map((image, display_order) => ({
-          ...image,
-          project_id: id,
-          path: image.src,
-          display_order,
-          created_at: date,
-        })),
+        images: images.map((value, display_order) => {
+          const image = publicImageSchema.parse(value);
+          return {
+            ...image,
+            project_id: id,
+            path: image.src,
+            display_order,
+            created_at: date,
+          };
+        }),
       };
     });
   const services: Service[] = snapshot.content.services.map(

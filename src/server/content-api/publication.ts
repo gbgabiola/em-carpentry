@@ -1,13 +1,21 @@
 import { z } from "zod";
-import { contentSchemas, publicContent, type EntryKind } from "./contracts.ts";
+import {
+  contentSchemas,
+  publicContent,
+  publicImageSchema,
+  type EntryKind,
+} from "./contracts.ts";
 
 function collection(kind: Exclude<EntryKind, "settings">) {
   const {
     status: _status,
     consent: _consent,
     publication_confirmed: _confirmed,
+    photo_publication_confirmed: _photoConfirmed,
     ...shape
   } = contentSchemas[kind].shape as Record<string, z.ZodType>;
+  if (kind === "projects")
+    shape.images = z.array(publicImageSchema).max(40).default([]);
   return z.array(z.strictObject({ ...shape, id: z.uuid() })).max(2000);
 }
 const envelope = z.strictObject({
@@ -51,6 +59,7 @@ export function parsePublication(input: unknown) {
         content: {
           ...content,
           status: "published",
+          ...(kind === "projects" ? { photo_publication_confirmed: true } : {}),
           ...(kind === "testimonials" ? { consent: true } : {}),
           ...(["services", "faqs"].includes(kind)
             ? { publication_confirmed: true }

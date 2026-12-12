@@ -14,7 +14,23 @@ export default defineConfig({
     cms: {
       name: "EM Carpentry content API",
       source: "src/server/content-api/index.ts",
+      externalPackages: ["sharp"],
       env: {
+        CLOUDINARY_CLOUD_NAME: {
+          value: process.env.CLOUDINARY_CLOUD_NAME,
+          required: false,
+          onUndefined: "skip",
+        },
+        CLOUDINARY_API_KEY: {
+          value: process.env.CLOUDINARY_API_KEY,
+          required: false,
+          onUndefined: "skip",
+        },
+        CLOUDINARY_API_SECRET: {
+          value: process.env.CLOUDINARY_API_SECRET,
+          required: false,
+          onUndefined: "skip",
+        },
         CMS_DEPLOYMENT_SECRET: {
           value: process.env.CMS_DEPLOYMENT_SECRET,
           required: true,

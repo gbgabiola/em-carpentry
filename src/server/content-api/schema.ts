@@ -5,6 +5,8 @@ import {
   text,
   jsonb,
   integer,
+  bigint,
+  boolean,
   timestamp,
   check,
   index,
@@ -68,3 +70,28 @@ export const siteDeployment = cms.table(
     ),
   ],
 );
+
+export const photos = cms.table(
+  "photos",
+  {
+    id: uuid().primaryKey(),
+    version: bigint({ mode: "number" }).notNull(),
+    sha256: text().notNull(),
+    width: integer().notNull(),
+    height: integer().notNull(),
+    bytes: integer().notNull(),
+    deleting: boolean().notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "photo_size",
+      sql`${table.bytes}>0 and ${table.bytes}<=4194304 and ${table.width}>0 and ${table.width}<=1600 and ${table.height}>0 and ${table.height}<=1600`,
+    ),
+    check("photo_digest", sql`${table.sha256} ~ '^[a-f0-9]{64}$'`),
+    check("photo_version", sql`${table.version}>0`),
+  ],
+);
+export type StoredPhoto = typeof photos.$inferSelect;

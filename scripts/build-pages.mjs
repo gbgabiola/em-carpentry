@@ -1,3 +1,4 @@
+import { copyPublicationPhotos } from "./publication-photos.mjs";
 import { publicationManifest } from "../src/server/content-api/deployment.ts";
 import {
   cp,
@@ -72,6 +73,7 @@ try {
     "postcss.config.mjs",
   ])
     await cp(join(root, path), join(stage, path), { recursive: true });
+  await copyPublicationPhotos(snapshot, join(stage, "public"));
   await symlink(join(root, "node_modules"), join(stage, "node_modules"), "dir");
   await mkdir(join(stage, ".verification"));
   await writeFile(join(stage, publicationPath), JSON.stringify(snapshot), {
@@ -138,7 +140,9 @@ try {
   };
   for (const name of Object.keys(env))
     if (
-      /SECRET|PASSWORD|DATABASE_URL|SUPABASE.*KEY|NETLIFY_AUTH_TOKEN/.test(name)
+      /SECRET|PASSWORD|DATABASE_URL|SUPABASE.*KEY|NETLIFY_AUTH_TOKEN|^CLOUDINARY_/.test(
+        name,
+      )
     )
       delete env[name];
   phase = "Next.js export";

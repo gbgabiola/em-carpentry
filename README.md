@@ -138,10 +138,22 @@ An explicit offline publication can be built with build:pages -- --publication
 /private/path/publication.json. It must be a validated publication snapshot,
 not a private legacy export. No build command deploys the website.
 
-The static CMS supports content editing, revision checks, password changes and
-publication preparation. Photo file uploads and automatic deployment after a
-publication are not connected yet. Keep the current deployment until those
-workflows and hosted sign-in have been verified.
+The static CMS supports content editing, revision checks, password changes,
+publication preparation and a private photo library. Configure the existing
+gbgabiola Cloudinary environment with server-only CLOUDINARY_CLOUD_NAME,
+CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in the API environment. Do not use
+an unsigned upload preset or put these values in NEXT_PUBLIC variables.
+
+Uploads accept JPEG, PNG and WebP up to 4 MiB. The API auto-orients, resizes to
+1600 pixels and removes original metadata before private storage. Owner previews
+and photo backup downloads require authentication. Delete a photo only after
+removing it from saved projects and the confirmed live publication.
+
+Approved photos are copied into the static build with content-addressed file
+names; Cloudinary delivery signatures stay on the API. A missing or altered
+photo stops the build. Static photo output is limited to 256 MiB per build.
+Automatic deployment after publication is not connected yet. Keep the current
+deployment until storage, deployment and hosted sign-in have been verified.
 
 After an approved Pages deployment, keep CMS_API_URL and the separate
 CMS_DEPLOYMENT_SECRET in .verification/content-deploy.env and confirm it:

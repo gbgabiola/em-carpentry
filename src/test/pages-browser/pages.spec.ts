@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 const origin = "http://127.0.0.1:3110";
@@ -42,6 +44,16 @@ async function isolated(page: Page, denied = false) {
     userAgent: null,
   };
   const calls: string[] = [];
+  const photoBytes = await readFile(".verification/photo-preview.webp");
+  const photo = {
+    id: "7a5d01cc-3373-4761-9c9c-d103dbf06845",
+    width: 1120,
+    height: 1600,
+    bytes: photoBytes.length,
+    createdAt: "2026-12-13T00:00:00.000Z",
+    deleting: false,
+  };
+  let photoUploaded = false;
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.origin === origin) return route.continue();
@@ -86,11 +98,86 @@ async function isolated(page: Page, denied = false) {
     }
     if (!signedIn) return reply({ error: "Sign in" }, 401);
     if (denied) return reply({ error: "Owner only" }, 403);
+    if (url.pathname === "/admin/photos/status")
+      return reply({ enabled: true });
+    if (url.pathname === "/admin/photos") {
+      if (route.request().method() === "POST") {
+        photoUploaded = true;
+        return reply({ photo }, 201);
+      }
+      const used = entries.some(
+        (entry) =>
+          Array.isArray(entry.content.images) &&
+          entry.content.images.some(
+            (image: { id: string }) => image.id === photo.id,
+          ),
+      );
+      return reply({
+        photos: photoUploaded ? [{ ...photo, used }] : [],
+        page: 1,
+        hasNext: false,
+      });
+    }
+    if (url.pathname === `/admin/photos/${photo.id}`) {
+      if (route.request().method() === "DELETE") {
+        if (
+          entries.some(
+            (entry) =>
+              Array.isArray(entry.content.images) &&
+              entry.content.images.some(
+                (image: { id: string }) => image.id === photo.id,
+              ),
+          )
+        )
+          return reply({}, 409);
+        photoUploaded = false;
+        return route.fulfill({ status: 204 });
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "image/webp",
+        headers: {
+          "access-control-allow-origin": origin,
+          "access-control-allow-credentials": "true",
+        },
+        body: photoBytes,
+      });
+    }
     if (url.pathname === "/admin/deployment")
       return reply({ revision: 0, confirmedAt: null });
     if (url.pathname === "/admin/publication") return reply(snapshot);
-    if (url.pathname === "/admin/publications")
-      return reply({ ...snapshot, revision: ++revision }, 201);
+    if (url.pathname === "/admin/publications") {
+      const projects = entries
+        .filter(
+          (entry) =>
+            entry.kind === "projects" && entry.content.status === "published",
+        )
+        .map((entry) => {
+          const {
+            status: _status,
+            photo_publication_confirmed: _consent,
+            ...content
+          } = entry.content;
+          return {
+            id: entry.id,
+            ...content,
+            images: (content.images as { id: string; private?: boolean }[]).map(
+              ({ private: _private, ...image }) => ({
+                ...image,
+                src: `/images/projects/${image.id}-${createHash("sha256").update(photoBytes).digest("hex")}.webp`,
+              }),
+            ),
+          };
+        });
+      return reply(
+        {
+          ...snapshot,
+          revision: ++revision,
+          content: { ...snapshot.content, projects },
+        },
+        201,
+      );
+    }
     if (url.pathname.startsWith("/admin/entries/")) {
       const [, , , kind, id] = url.pathname.split("/");
       if (route.request().method() === "GET")
@@ -294,4 +381,74 @@ test("a signed-in account denied by the API never opens the owner workspace", as
   await expect(
     page.getByRole("heading", { name: "Dashboard", exact: true }),
   ).toHaveCount(0);
+});
+
+test("owner uploads a private photo, saves a project and approves it for a static publication", async ({
+  page,
+}) => {
+  await isolated(page);
+  await login(page);
+  await expect(
+    page.getByRole("heading", { name: "Dashboard", exact: true }),
+  ).toBeVisible();
+  await page.goto("/admin/projects/");
+  await expect(page.getByLabel("Upload a private project photo")).toBeEnabled();
+  await page
+    .getByLabel("Project title", { exact: true })
+    .fill("Belmont timber gate restoration");
+  await page
+    .getByLabel("Page address", { exact: true })
+    .fill("belmont-timber-gate-restoration");
+  await page
+    .getByLabel("Short introduction", { exact: true })
+    .fill("Replace damaged timber boards and realign the side gate latch.");
+  await page
+    .getByLabel("Work completed", { exact: true })
+    .fill(
+      "Replaced the damaged gate boards, adjusted the hinges and aligned the latch with the existing fence post.",
+    );
+  await page
+    .getByLabel("Upload a private project photo")
+    .setInputFiles({
+      name: "belmont-timber-gate.jpg",
+      mimeType: "image/jpeg",
+      buffer: await readFile(".verification/photo-upload.jpg"),
+    });
+  await expect(
+    page.getByRole("status").filter({ hasText: "Uploaded privately" }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Photo description", { exact: true })
+    .fill("Restored timber gate with aligned latch and diagonal bracing");
+  await page.getByRole("button", { name: "Create draft", exact: true }).click();
+  const summary = page
+    .locator("summary")
+    .filter({ hasText: "Belmont timber gate restoration" });
+  await expect(summary).toBeVisible();
+  await summary.click();
+  const editor = page
+    .locator("details")
+    .filter({ hasText: "Belmont timber gate restoration" });
+  await editor.getByLabel("Publication status").selectOption("published");
+  await editor
+    .getByLabel(
+      "I have permission to publish these uploaded photos on the website.",
+    )
+    .check();
+  await editor
+    .getByRole("button", { name: "Save changes", exact: true })
+    .click();
+  await expect(
+    page.getByText("Used by a saved project or the published website"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Delete unused photo", exact: true }),
+  ).toBeDisabled();
+  await page.goto("/admin/");
+  await page
+    .getByRole("button", { name: "Prepare publication", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText(
+    "website will update after deployment",
+  );
 });

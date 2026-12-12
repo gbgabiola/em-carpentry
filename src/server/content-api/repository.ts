@@ -1,4 +1,13 @@
 import {
+  lockPhotoState,
+  validatePhotoReferences,
+  PhotoError,
+} from "./photo-repository.ts";
+import {
+  staticPhotoPath,
+  staticPhotoPattern,
+} from "../../lib/images/publication.ts";
+import {
   and,
   desc,
   eq,
@@ -15,10 +24,12 @@ import {
   entries,
   publications,
   siteDeployment,
+  photos,
   type ContentEntry,
 } from "./schema.ts";
 import {
   publicContent,
+  contentSchemas,
   type EntryKind,
   type PublicContent,
 } from "./contracts.ts";
@@ -79,20 +90,90 @@ export function contentRepository(
     content: PublicContent,
   ) {
     const ids = content.testimonials.map((value) => String(value.id));
-    if (!ids.length) return true;
-    const rows = await database
-      .select({ id: entries.id })
-      .from(entries)
-      .where(
-        and(
-          eq(entries.kind, "testimonials"),
-          inArray(entries.id, ids),
-          retained,
-          sql`${entries.content}->>'status' = 'published'`,
-          sql`${entries.content}->>'consent' = 'true'`,
-        ),
-      );
-    return rows.length === new Set(ids).size;
+    if (ids.length) {
+      const rows = await database
+        .select({ id: entries.id })
+        .from(entries)
+        .where(
+          and(
+            eq(entries.kind, "testimonials"),
+            inArray(entries.id, ids),
+            retained,
+            sql`${entries.content}->>'status' = 'published'`,
+            sql`${entries.content}->>'consent' = 'true'`,
+          ),
+        );
+      if (rows.length !== new Set(ids).size) return false;
+    }
+    if (content.projects.length) {
+      const rows = await database
+        .select()
+        .from(entries)
+        .where(
+          and(
+            eq(entries.kind, "projects"),
+            inArray(
+              entries.id,
+              content.projects.map((value) => String(value.id)),
+            ),
+          ),
+        );
+      for (const visible of content.projects) {
+        const row = rows.find((row) => row.id === visible.id);
+        if (!row) return false;
+        const current = contentSchemas.projects.parse(row.content);
+        if (current.status !== "published") return false;
+        const images = visible.images as { id: string; src: string }[];
+        if (
+          images.some(
+            (image) =>
+              !current.images.some((existing) => existing.id === image.id),
+          )
+        )
+          return false;
+        if (
+          images.some((image) => staticPhotoPattern.test(image.src)) &&
+          !current.photo_publication_confirmed
+        )
+          return false;
+      }
+    }
+    return true;
+  }
+  async function resolvePrivatePhotos(
+    database: typeof db,
+    rows: ContentEntry[],
+  ) {
+    const resolved = [];
+    for (const row of rows) {
+      if (row.kind !== "projects" || row.content.status !== "published") {
+        resolved.push(row);
+        continue;
+      }
+      const project = contentSchemas.projects.parse(row.content);
+      await validatePhotoReferences(database, project);
+      const images = [];
+      for (const image of project.images) {
+        if (!("private" in image)) {
+          images.push(image);
+          continue;
+        }
+        const [photo] = await database
+          .select()
+          .from(photos)
+          .where(and(eq(photos.id, image.id), eq(photos.deleting, false)))
+          .limit(1);
+        if (!photo)
+          throw new PhotoError(422, "A project photo is unavailable.");
+        const { private: _private, ...visible } = image;
+        images.push({
+          ...visible,
+          src: staticPhotoPath(photo.id, photo.sha256),
+        });
+      }
+      resolved.push({ ...row, content: { ...project, images } });
+    }
+    return resolved;
   }
   return {
     async purgeExpired() {
@@ -140,16 +221,22 @@ export function contentRepository(
         .offset((page - 1) * 20);
     },
     async create(kind, content) {
-      const [row] = await db
-        .insert(entries)
-        .values({
-          kind,
-          content,
-          expiresAt:
-            kind === "testimonials" ? sql`now() + interval '30 days'` : null,
-        })
-        .returning();
-      return row;
+      return db.transaction(async (tx) => {
+        if (kind === "projects") {
+          await lockPhotoState(tx);
+          await validatePhotoReferences(tx, content);
+        }
+        const [row] = await tx
+          .insert(entries)
+          .values({
+            kind,
+            content,
+            expiresAt:
+              kind === "testimonials" ? sql`now()+interval '30 days'` : null,
+          })
+          .returning();
+        return row;
+      });
     },
     async get(kind, id) {
       const [row] = await db
@@ -160,23 +247,29 @@ export function contentRepository(
       return row ?? null;
     },
     async update(kind, id, revision, content) {
-      const [row] = await db
-        .update(entries)
-        .set({
-          content,
-          revision: sql`${entries.revision}+1`,
-          updatedAt: sql`now()`,
-        })
-        .where(
-          and(
-            eq(entries.kind, kind),
-            eq(entries.id, id),
-            eq(entries.revision, revision),
-            retained,
-          ),
-        )
-        .returning();
-      return row ?? null;
+      return db.transaction(async (tx) => {
+        if (kind === "projects") {
+          await lockPhotoState(tx);
+          await validatePhotoReferences(tx, content);
+        }
+        const [row] = await tx
+          .update(entries)
+          .set({
+            content,
+            revision: sql`${entries.revision}+1`,
+            updatedAt: sql`now()`,
+          })
+          .where(
+            and(
+              eq(entries.kind, kind),
+              eq(entries.id, id),
+              eq(entries.revision, revision),
+              retained,
+            ),
+          )
+          .returning();
+        return row ?? null;
+      });
     },
     async snapshot(revision) {
       const [state] = await db
@@ -270,6 +363,7 @@ export function contentRepository(
     },
     async publish() {
       return db.transaction(async (tx) => {
+        await lockPhotoState(tx);
         const rows = await tx
           .select()
           .from(entries)
@@ -278,7 +372,7 @@ export function contentRepository(
           .limit(2001);
         if (rows.length > 2000)
           throw new Error("Content export limit reached.");
-        const content = publicContent(rows);
+        const content = publicContent(await resolvePrivatePhotos(tx, rows));
         const [row] = await tx
           .insert(publications)
           .values({ content })

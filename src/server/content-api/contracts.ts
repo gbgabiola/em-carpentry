@@ -1,3 +1,4 @@
+import { staticPhotoPattern } from "../../lib/images/publication.ts";
 import { z } from "zod";
 import {
   projectSchema,
@@ -17,38 +18,79 @@ export const entryKinds = [
 export const entryKindSchema = z.enum(entryKinds);
 export type EntryKind = z.infer<typeof entryKindSchema>;
 const text = (max: number) => z.string().trim().min(1).max(max);
-export const publicImageSchema = z.strictObject({
+const imageFields = {
   id: z.uuid(),
-  src: z.url().refine((value) => {
-    const url = new URL(value);
-    return (
-      url.protocol === "https:" &&
-      url.hostname === "res.cloudinary.com" &&
-      !url.username &&
-      !url.password &&
-      !url.port &&
-      !url.search &&
-      !url.hash &&
-      /^\/[a-z0-9_-]+\/image\/upload\//i.test(url.pathname)
-    );
-  }, "Use a public Cloudinary image URL."),
   alt: text(250),
   width: z.number().int().min(1).max(1600),
   height: z.number().int().min(1).max(1600),
   role: z.enum(["gallery", "before", "after"]),
+};
+export const publicImageSchema = z
+  .strictObject({
+    ...imageFields,
+    src: z.string().refine((value) => {
+      if (staticPhotoPattern.test(value)) return true;
+      try {
+        const url = new URL(value);
+        return (
+          url.protocol === "https:" &&
+          url.hostname === "res.cloudinary.com" &&
+          !url.username &&
+          !url.password &&
+          !url.port &&
+          !url.search &&
+          !url.hash &&
+          /^\/[a-z0-9_-]+\/image\/upload\//i.test(url.pathname)
+        );
+      } catch {
+        return false;
+      }
+    }, "Use an approved project photo URL."),
+  })
+  .refine((value) => {
+    const match = value.src.match(staticPhotoPattern);
+    return !match || match[1] === value.id;
+  }, "The project photo identity does not match its file.");
+export const privateImageSchema = z.strictObject({
+  ...imageFields,
+  private: z.literal(true),
 });
 const portfolioSchema = projectSchema
   .extend({
     completion_date: z
       .union([z.literal(""), z.null(), z.iso.date()])
       .transform((value) => value || null),
-    images: z.array(publicImageSchema).max(40).default([]),
+    images: z
+      .array(z.union([publicImageSchema, privateImageSchema]))
+      .max(40)
+      .default([]),
+    photo_publication_confirmed: z.boolean().default(false),
   })
   .strict()
   .refine((value) => value.status !== "published" || value.images.length > 0, {
     path: ["images"],
     message: "Add an approved public photo before publishing.",
-  });
+  })
+  .refine(
+    (value) =>
+      new Set(value.images.map((image) => image.id)).size ===
+      value.images.length,
+    { path: ["images"], message: "Use each photo only once in a project." },
+  )
+  .refine(
+    (value) =>
+      value.status !== "published" ||
+      !value.images.some(
+        (image) =>
+          "private" in image ||
+          ("src" in image && staticPhotoPattern.test(image.src)),
+      ) ||
+      value.photo_publication_confirmed,
+    {
+      path: ["photo_publication_confirmed"],
+      message: "Confirm permission before publishing uploaded photos.",
+    },
+  );
 const testimonialSchema = z
   .strictObject({
     display_name: text(100),
@@ -121,10 +163,13 @@ export function publicContent(
       continue;
     }
     if (value.status !== "published") continue;
+    if (entry.kind === "projects")
+      z.array(publicImageSchema).parse(value.images);
     const {
       status: _status,
       consent: _consent,
       publication_confirmed: _confirmed,
+      photo_publication_confirmed: _photoConfirmed,
       ...visible
     } = value;
     result[entry.kind].push({ id: entry.id, ...visible });

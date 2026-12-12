@@ -53,7 +53,7 @@ jobs:
           NEXT_PUBLIC_NEON_AUTH_URL: https://auth.example.test/em_carpentry/auth
           NEXT_PUBLIC_CMS_API_URL: https://cms.example.test
         run: |
-          node --input-type=module -e 'import {writeFileSync,mkdirSync} from "node:fs"; import {publication} from "./src/test/publication-fixture.mjs"; mkdirSync(".verification",{recursive:true}); writeFileSync(".verification/pages-sample.json",JSON.stringify(publication()));'
+          node scripts/create-pages-fixtures.mjs
           npm run build:pages -- --publication .verification/pages-sample.json
       - name: Run static Pages browser checks
         run: npm run test:pages

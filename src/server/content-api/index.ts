@@ -1,3 +1,6 @@
+import { cloudinarySettings, privatePhotoStorage } from "./cloudinary.ts";
+import { photoRepository } from "./photo-repository.ts";
+import { photoService } from "./photos.ts";
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { attachDatabasePool } from "@neon/functions";
@@ -19,7 +22,18 @@ attachDatabasePool(pool, {
   onUnexpectedError: () =>
     console.error("Content database connection unavailable."),
 });
-const repository = contentRepository(drizzle(pool));
+const db = drizzle(pool);
+const repository = contentRepository(db);
+const mediaConfig = cloudinarySettings(process.env);
+const library = mediaConfig
+  ? photoService(photoRepository(db), privatePhotoStorage(mediaConfig))
+  : undefined;
 export default {
-  fetch: createContentApi(config, repository, createTokenVerifier(config)),
+  fetch: createContentApi(
+    config,
+    repository,
+    createTokenVerifier(config),
+    fetch,
+    library,
+  ),
 };

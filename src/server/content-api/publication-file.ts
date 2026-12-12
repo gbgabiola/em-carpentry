@@ -13,7 +13,7 @@ export function usesPublication(
   return source === "snapshot";
 }
 export async function readPublication(path = publicationPath) {
-  const file = await open(path, "r");
+  const file = await open(/* turbopackIgnore: true */ path, "r");
   try {
     if ((await file.stat()).size > maxPublicationBytes)
       throw new Error("Publication is too large.");
