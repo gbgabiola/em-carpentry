@@ -58,6 +58,7 @@ const child = spawn(
     env: {
       ...process.env,
       NODE_ENV: "production",
+      CMS_CONTENT_SOURCE: "supabase",
       NEXT_TELEMETRY_DISABLED: "1",
       SITE_URL: "",
       SITE_INDEXING_ENABLED: "false",

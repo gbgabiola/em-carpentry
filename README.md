@@ -50,6 +50,23 @@ Only that configured owner identity can manage content. Build requests use the
 server-only CMS_BUILD_SECRET to read published snapshots; visitors never receive
 this key. Creating a snapshot does not deploy the site.
 
+For public-page snapshot mode, set CMS_CONTENT_SOURCE=snapshot, CMS_API_URL to
+the HTTPS API origin and CMS_BUILD_SECRET in the private build environment.
+`npm run build` downloads and validates the publication before building; failed
+requests or invalid content stop the build. The current owner dashboard continues
+to use Supabase. This mode prepares the public data source; it does not enable
+Next.js static export or deploy to Cloudflare Pages.
+
+For local snapshot development, put those three values in the ignored
+.verification/content-build.env and run:
+
+```sh
+npm run content:fetch
+```
+
+Set CMS_CONTENT_SOURCE=snapshot in .env.local before starting the local website.
+The publication file stays in .verification, outside public assets and Git.
+
 ## Workspace
 
 - src/app: public pages and private owner CMS.

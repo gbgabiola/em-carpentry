@@ -1,3 +1,4 @@
+import { getPublication } from "@/features/content/publication";
 import "server-only";
 import { cache } from "react";
 import { createPublicClient } from "@/lib/db/server";
@@ -14,6 +15,25 @@ export async function getProjects({
   page?: number;
   featured?: boolean;
 } = {}) {
+  const publication = await getPublication();
+  if (publication) {
+    const filtered = publication.projects.filter(
+      (project) =>
+        (!query ||
+          project.title
+            .toLowerCase()
+            .includes(query.slice(0, 100).toLowerCase())) &&
+        (!category || project.category === category.slice(0, 80)) &&
+        (!featured || project.featured),
+    );
+    const limit = featured ? 3 : 12;
+    const offset = Math.max(0, Math.trunc(page)) * limit;
+    return {
+      projects: filtered.slice(offset, offset + limit),
+      unavailable: false,
+      hasMore: filtered.length > offset + limit,
+    };
+  }
   const client = createPublicClient();
   if (!client)
     return {
@@ -69,6 +89,11 @@ export async function getProjects({
 }
 export const getProject = cache(
   async (slug: string): Promise<PortfolioProject | null> => {
+    const publication = await getPublication();
+    if (publication)
+      return (
+        publication.projects.find((project) => project.slug === slug) ?? null
+      );
     const client = createPublicClient();
     if (!client) return null;
     const result = await client
@@ -88,6 +113,12 @@ export const getProject = cache(
   },
 );
 export async function getPublishedProjectUrls() {
+  const publication = await getPublication();
+  if (publication)
+    return publication.projects.map(({ slug, updated_at }) => ({
+      slug,
+      updated_at,
+    }));
   const client = createPublicClient();
   if (!client) return [];
   const rows: Pick<Project, "slug" | "updated_at">[] = [];

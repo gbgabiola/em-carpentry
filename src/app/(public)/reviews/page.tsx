@@ -1,3 +1,4 @@
+import { usesPublication } from "../../../server/content-api/publication-file.ts";
 import { connection } from "next/server";
 import { getBusiness } from "@/features/business/data";
 import { createPageMetadata } from "@/lib/seo/metadata";
@@ -10,7 +11,7 @@ export const metadata = createPageMetadata(
 );
 export default async function ReviewsPage() {
   // Resolve currently published testimonials at request time until the static cutover.
-  await connection();
+  if (!usesPublication()) await connection();
   const [data, business] = await Promise.all([getReviews(), getBusiness()]);
   return (
     <div className="page-stack">

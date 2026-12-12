@@ -1,3 +1,4 @@
+import { getPublication } from "@/features/content/publication";
 import type { BusinessSettings } from "@/types/database";
 import "server-only";
 import { cache } from "react";
@@ -13,8 +14,9 @@ export const getBusiness = cache(async () => {
     email: siteConfig.contact.email,
     facebook_url: siteConfig.contact.facebookHref,
   };
-  const client = createPublicClient();
-  let business = fallback;
+  const publication = await getPublication();
+  const client = publication ? null : createPublicClient();
+  let business = publication?.settings ?? fallback;
   let unavailable = false;
   if (client) {
     const result = await client

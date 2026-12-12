@@ -34,6 +34,9 @@ export type Project = {
   updated_at: string;
 };
 export type ProjectImage = {
+  src?: string;
+  width?: number;
+  height?: number;
   id: string;
   project_id: string;
   path: string;

@@ -59,10 +59,10 @@ export default async function ProjectPage({
         {project.images.map((image) => (
           <figure key={image.id}>
             <Image
-              src={`/media/${image.id}`}
+              src={image.src ?? `/media/${image.id}`}
               alt={image.alt}
-              width={1600}
-              height={1200}
+              width={image.width ?? 1600}
+              height={image.height ?? 1200}
               className="portfolio-image"
               unoptimized
             />
