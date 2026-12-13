@@ -407,13 +407,11 @@ test("owner uploads a private photo, saves a project and approves it for a stati
     .fill(
       "Replaced the damaged gate boards, adjusted the hinges and aligned the latch with the existing fence post.",
     );
-  await page
-    .getByLabel("Upload a private project photo")
-    .setInputFiles({
-      name: "belmont-timber-gate.jpg",
-      mimeType: "image/jpeg",
-      buffer: await readFile(".verification/photo-upload.jpg"),
-    });
+  await page.getByLabel("Upload a private project photo").setInputFiles({
+    name: "belmont-timber-gate.jpg",
+    mimeType: "image/jpeg",
+    buffer: await readFile(".verification/photo-upload.jpg"),
+  });
   await expect(
     page.getByRole("status").filter({ hasText: "Uploaded privately" }),
   ).toBeVisible();
@@ -450,5 +448,48 @@ test("owner uploads a private photo, saves a project and approves it for a stati
     .click();
   await expect(page.getByRole("status")).toContainText(
     "website will update after deployment",
+  );
+});
+
+test("owner recovery requests email and resets without retaining the recovery token", async ({
+  page,
+}) => {
+  let requests = 0;
+  let resets = 0;
+  await page.route("**/auth/request-password-reset", async (route) => {
+    requests++;
+    expect(route.request().postDataJSON().redirectTo).toBe(
+      new URL("/login/recovery/", page.url()).href,
+    );
+    await route.fulfill({ json: { status: true } });
+  });
+  await page.route("**/auth/reset-password", async (route) => {
+    resets++;
+    expect(route.request().postDataJSON().token).toBe("a".repeat(32));
+    await route.fulfill({ json: { status: true } });
+  });
+  await page.goto("/login/recovery/");
+  await page.getByLabel("Email", { exact: true }).fill("owner@example.test");
+  await page.getByRole("button", { name: "Send recovery email" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "If this account is eligible",
+  );
+  expect(requests).toBe(1);
+  await page.goto(`/login/recovery/?token=${"a".repeat(32)}`);
+  await expect(page.getByLabel("New password", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/login\/recovery\/$/);
+  await page
+    .getByLabel("New password", { exact: true })
+    .fill("TimberGate-Private-2026");
+  await page.getByLabel("Confirm password").fill("TimberGate-Private-2026");
+  await page.getByRole("button", { name: "Save password" }).click();
+  await expect(page.getByRole("status")).toContainText("Password saved");
+  expect(resets).toBe(1);
+  await page.goto("/login/recovery/?error=INVALID_TOKEN");
+  await expect(page.locator("main").getByRole("alert")).toContainText(
+    "invalid or expired",
+  );
+  await expect(page.getByRole("button", { name: "Save password" })).toHaveCount(
+    0,
   );
 });

@@ -93,6 +93,8 @@ try {
   ])
     await rm(join(stage, path), { recursive: true, force: true });
   const routes = {
+    "login/recovery/page.tsx":
+      'export {OwnerRecovery as default} from "@/features/owner/Recovery"; export const metadata={title:"Recover owner access",robots:{index:false,follow:false},referrer:"no-referrer"};',
     "login/page.tsx":
       'import {OwnerLogin} from "@/features/owner/Access"; export const metadata={title:"Owner sign-in",robots:{index:false,follow:false}}; export default OwnerLogin;',
     "admin/layout.tsx":
@@ -207,6 +209,7 @@ ${process.env.SITE_INDEXING_ENABLED === "true" ? "" : "  X-Robots-Tag: noindex, 
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 /login/*
+  Referrer-Policy: no-referrer
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 `,

@@ -145,8 +145,9 @@ export function OwnerLogin() {
         </button>
       </form>
       <p>
-        For access recovery, contact the developer who manages the hosting
-        account.
+        <a href="/login/recovery/">
+          Forgot password or setting up your password?
+        </a>
       </p>
     </main>
   );
