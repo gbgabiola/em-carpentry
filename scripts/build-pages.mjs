@@ -200,6 +200,8 @@ try {
     join(output, "_headers"),
     `/*
   X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 ${process.env.SITE_INDEXING_ENABLED === "true" ? "" : "  X-Robots-Tag: noindex, nofollow\n"}
