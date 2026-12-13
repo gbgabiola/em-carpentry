@@ -4,8 +4,16 @@ import { useRouter } from "next/navigation";
 import { ownerServices } from "./auth";
 import { OwnerApiError } from "./api";
 import { AdminShell } from "@/components/admin/AdminShell";
+import {
+  AuthFrame,
+  AuthMessage,
+  AuthSpinner,
+  PasswordField,
+  type AuthNotice,
+} from "./AuthFrame";
+const checkingMessage = "Checking owner access…";
 export function OwnerGate({ children }: { children: ReactNode }) {
-  const [state, setState] = useState("Checking owner access…");
+  const [state, setState] = useState(checkingMessage);
   const [allowed, setAllowed] = useState(false);
   const router = useRouter();
   useEffect(() => {
@@ -55,14 +63,27 @@ export function OwnerGate({ children }: { children: ReactNode }) {
       setSignOutError("Sign out failed. Try again.");
     }
   }
-  if (!allowed)
+  if (!allowed) {
+    const checking = state === checkingMessage;
     return (
-      <main id="main-content" tabIndex={-1} className="site-width page-stack">
-        <h1>Owner access</h1>
-        <p role="status">{state}</p>
-        <a href="/login">Return to sign in</a>
-      </main>
+      <AuthFrame
+        eyebrow="Owner workspace"
+        title={checking ? "Opening your workspace" : "Owner access unavailable"}
+        step={checking ? "checking" : "blocked"}
+        links={checking ? undefined : <a href="/login/">Return to sign in</a>}
+      >
+        <p
+          className={
+            checking ? "auth-loading" : "auth-message auth-message-error"
+          }
+          role="status"
+        >
+          {checking && <AuthSpinner />}
+          {state}
+        </p>
+      </AuthFrame>
     );
+  }
   return (
     <AdminShell
       signOutControl={
@@ -79,7 +100,7 @@ export function OwnerGate({ children }: { children: ReactNode }) {
   );
 }
 export function OwnerLogin() {
-  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState<AuthNotice>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -87,7 +108,7 @@ export function OwnerLogin() {
     const form = event.currentTarget;
     const data = new FormData(form);
     setBusy(true);
-    setMessage("");
+    setNotice(null);
     try {
       const { auth, api } = ownerServices();
       const result = await auth.signIn.email({
@@ -99,56 +120,57 @@ export function OwnerLogin() {
       form.reset();
       router.replace("/admin");
     } catch (error) {
-      setMessage(
-        error instanceof OwnerApiError && error.status === 403
-          ? "This account does not have owner access."
-          : "Could not sign in. Check your account details and connection.",
-      );
+      setNotice({
+        tone: "error",
+        text:
+          error instanceof OwnerApiError && error.status === 403
+            ? "This account does not have owner access."
+            : "Could not sign in. Check your email, password and connection, then try again.",
+      });
     } finally {
       setBusy(false);
     }
   }
   return (
-    <main id="main-content" tabIndex={-1} className="site-width page-stack">
-      <div className="page-intro">
-        <p className="eyebrow">Owner access</p>
-        <h1>Sign in.</h1>
-        <p>
-          Use your privately provisioned owner account. Public registration is
-          not available.
-        </p>
-      </div>
-      <form className="action-form" onSubmit={submit}>
-        <label>
-          Email
+    <AuthFrame
+      eyebrow="Owner sign-in"
+      title="Welcome back"
+      description="Sign in with your owner account to manage your website. Public registration is not available."
+      links={
+        <a href="/login/recovery/">Forgot your password or setting it up?</a>
+      }
+    >
+      <form className="auth-form" onSubmit={submit} aria-busy={busy}>
+        <div className="auth-field">
+          <label htmlFor="owner-email">Email</label>
           <input
+            id="owner-email"
             name="email"
             type="email"
             required
             maxLength={320}
             autoComplete="username"
+            autoCapitalize="off"
+            spellCheck={false}
+            inputMode="email"
+            aria-describedby={notice ? "login-message" : undefined}
           />
-        </label>
-        <label>
-          Password
-          <input
-            name="password"
-            type="password"
-            required
-            maxLength={256}
-            autoComplete="current-password"
-          />
-        </label>
-        {message && <p role="alert">{message}</p>}
-        <button type="submit" className="button button-primary" disabled={busy}>
+        </div>
+        <PasswordField
+          id="owner-password"
+          name="password"
+          label="Password"
+          autoComplete="current-password"
+          maxLength={256}
+          invalid={Boolean(notice)}
+          errorId="login-message"
+        />
+        <AuthMessage notice={notice} id="login-message" />
+        <button type="submit" className="auth-submit" disabled={busy}>
+          {busy && <AuthSpinner />}
           {busy ? "Signing in…" : "Sign in"}
         </button>
       </form>
-      <p>
-        <a href="/login/recovery/">
-          Forgot password or setting up your password?
-        </a>
-      </p>
-    </main>
+    </AuthFrame>
   );
 }

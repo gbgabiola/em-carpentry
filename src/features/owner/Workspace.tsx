@@ -16,6 +16,7 @@ import {
 } from "../../server/content-api/contracts";
 import { passwordChangeSchema } from "@/lib/validation/schemas";
 import { adminSections } from "@/config/admin";
+import { AuthMessage, PasswordField, type AuthNotice } from "./AuthFrame";
 
 type Field = {
   name: string;
@@ -501,6 +502,9 @@ export function Collection({
   title: string;
   nested?: boolean;
 }) {
+  const description = adminSections.find(
+    (section) => section.label === title,
+  )?.description;
   const [entries, setEntries] = useState<OwnerEntry[]>([]);
   const [photosEnabled, setPhotosEnabled] = useState(false);
   useEffect(() => {
@@ -549,7 +553,15 @@ export function Collection({
   const refresh = () => setVersion((v) => v + 1);
   return (
     <section className="page-stack">
-      {nested ? <h2>{title}</h2> : <h1>{title}</h1>}
+      {nested ? (
+        <h2>{title}</h2>
+      ) : (
+        <div className="cms-page-heading">
+          <p className="eyebrow">Your website</p>
+          <h1>{title}</h1>
+          {description && <p>{description}</p>}
+        </div>
+      )}
       {kind === "projects" && (
         <PhotoLibrary key={version} enabled={photosEnabled} />
       )}
@@ -600,6 +612,15 @@ export function Collection({
             <h2>
               {kind === "settings" ? "Current details" : "Manage entries"}
             </h2>
+            {!entries.length && (
+              <p className="empty-panel">
+                {page > 1
+                  ? "There are no more entries. Go back to the previous page."
+                  : kind === "settings"
+                    ? "Business details have not been saved yet. Use the form above to add them."
+                    : "Nothing has been added yet. Use the form above to create your first draft."}
+              </p>
+            )}
             {entries.map((entry) => (
               <details
                 className="content-editor"
@@ -739,7 +760,7 @@ export function OwnerDashboard() {
   );
 }
 export function OwnerAccount() {
-  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState<AuthNotice>(null);
   const [busy, setBusy] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -747,12 +768,14 @@ export function OwnerAccount() {
     const data = new FormData(form);
     const parsed = passwordChangeSchema.safeParse(Object.fromEntries(data));
     if (!parsed.success) {
-      setMessage(
-        parsed.error.issues[0]?.message ?? "Check your password fields.",
-      );
+      setNotice({
+        tone: "error",
+        text: parsed.error.issues[0]?.message ?? "Check your password fields.",
+      });
       return;
     }
     setBusy(true);
+    setNotice(null);
     try {
       const result = await ownerServices().auth.changePassword({
         currentPassword: parsed.data.current_password,
@@ -761,22 +784,30 @@ export function OwnerAccount() {
       });
       if (result.error) throw Error();
       form.reset();
-      setMessage("Password changed. Other sessions have been signed out.");
+      setNotice({
+        tone: "success",
+        text: "Password changed. Other sessions have been signed out.",
+      });
     } catch {
-      setMessage(
-        "Could not change the password. Check your current password and connection.",
-      );
+      setNotice({
+        tone: "error",
+        text: "Could not change the password. Check your current password and connection.",
+      });
     } finally {
       setBusy(false);
     }
   }
   return (
     <div className="page-stack">
-      <h1>Account security</h1>
-      <p>
-        Use a long, unique passphrase. Contact your developer if you cannot sign
-        in.
-      </p>
+      <div className="cms-page-heading">
+        <p className="eyebrow">Your website</p>
+        <h1>Account security</h1>
+        <p>
+          Use a long, unique passphrase. Changing it signs out your other
+          devices. If you forget it, use “Forgot your password” on the sign-in
+          page.
+        </p>
+      </div>
       <form className="action-form" onSubmit={submit}>
         {[
           {
@@ -791,19 +822,24 @@ export function OwnerAccount() {
             auto: "new-password",
           },
         ].map((field) => (
-          <label key={field.name}>
-            {field.label}
-            <input
-              name={field.name}
-              type="password"
-              required
-              autoComplete={field.auto}
-              minLength={field.name === "current_password" ? 1 : 12}
-              maxLength={128}
-            />
-          </label>
+          <PasswordField
+            key={field.name}
+            id={`account-${field.name}`}
+            name={field.name}
+            label={field.label}
+            revealLabel={field.label.toLowerCase()}
+            autoComplete={field.auto}
+            minLength={field.name === "current_password" ? 1 : 12}
+            maxLength={128}
+            className="owner-password-field"
+            hint={
+              field.name === "new_password"
+                ? "Use 12 to 128 characters."
+                : undefined
+            }
+          />
         ))}
-        {message && <p role="status">{message}</p>}
+        <AuthMessage notice={notice} />
         <button type="submit" className="button button-primary" disabled={busy}>
           {busy ? "Changing password…" : "Change password"}
         </button>
