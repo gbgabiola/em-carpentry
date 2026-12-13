@@ -124,11 +124,14 @@ try {
     );
   }
   const project = join(stage, "src/app/(public)/projects/[slug]/page.tsx");
-  await writeFile(
-    project,
-    (await readFile(project, "utf8")) +
-      '\nexport const dynamicParams=false;\nexport async function generateStaticParams(){const {getPublishedProjectUrls}=await import("@/features/projects/data");return (await getPublishedProjectUrls()).map(({slug})=>({slug}));}',
-  );
+  if (!snapshot.content.projects.length)
+    await rm(dirname(project), { recursive: true, force: true });
+  else
+    await writeFile(
+      project,
+      (await readFile(project, "utf8")) +
+        '\nexport const dynamicParams=false;\nexport async function generateStaticParams(){const {getPublishedProjectUrls}=await import("@/features/projects/data");return (await getPublishedProjectUrls()).map(({slug})=>({slug}));}',
+    );
   const env = {
     ...process.env,
     NODE_ENV: "production",
