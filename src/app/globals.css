@@ -384,6 +384,17 @@ h3 {
   gap: 2rem;
   align-items: center;
 }
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  font-size: 0.875rem;
+}
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .footer-note {
   width: 100%;
   color: var(--muted);
@@ -528,6 +539,10 @@ input[type="checkbox"] {
   width: 100%;
   height: auto;
   border-radius: 3px;
+}
+.project-card .portfolio-image {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
 }
 .project-card h2 {
   font-size: 1.8rem;

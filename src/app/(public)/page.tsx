@@ -68,7 +68,7 @@ export default async function HomePage() {
             space and the work you have in mind.
           </p>
           <Link className="text-link" href="/services">
-            Discuss the work you need <span aria-hidden="true">→</span>
+            See the services <span aria-hidden="true">→</span>
           </Link>
         </div>
       </section>

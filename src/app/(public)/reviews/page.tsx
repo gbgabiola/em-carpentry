@@ -33,9 +33,7 @@ export default async function ReviewsPage() {
               <figcaption>
                 <strong>{review.display_name}</strong>
                 {review.rating !== null && (
-                  <p>
-                    {review.rating} out of 5 · Previously submitted feedback
-                  </p>
+                  <p>Rated {review.rating} out of 5</p>
                 )}
                 {review.source === "facebook" && review.source_url && (
                   <p>

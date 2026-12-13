@@ -15,8 +15,8 @@ export function ProjectCards({ projects }: { projects: PortfolioProject[] }) {
               <Image
                 src={project.images[0].src ?? `/media/${project.images[0].id}`}
                 alt=""
-                width={800}
-                height={600}
+                width={project.images[0].width ?? 800}
+                height={project.images[0].height ?? 600}
                 className="portfolio-image"
                 unoptimized
               />
