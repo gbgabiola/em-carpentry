@@ -37,3 +37,4 @@ test-results/
 
 # Local Cloudflare state
 .wrangler/
+.neon
