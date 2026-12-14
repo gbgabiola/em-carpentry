@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolveSeoConfig } from "../lib/seo/config.ts";
+import { pageUrl, resolveSeoConfig } from "../lib/seo/config.ts";
 
 test("local and preview environments default to no indexing", () => {
   assert.deepEqual(resolveSeoConfig({}), {
@@ -52,4 +52,22 @@ test("malformed, local, insecure or non-origin URLs cannot enter SEO output", ()
       value,
     );
   }
+});
+
+test("sitemap URLs match the canonical form of each output", () => {
+  const origin = "https://business.example";
+  assert.equal(pageUrl("/", origin, true), "https://business.example/");
+  assert.equal(
+    pageUrl("/about", origin, true),
+    "https://business.example/about/",
+  );
+  assert.equal(
+    pageUrl("/projects/deck-repair", origin, true),
+    "https://business.example/projects/deck-repair/",
+  );
+  assert.equal(
+    pageUrl("/about", origin, false),
+    "https://business.example/about",
+  );
+  assert.equal(pageUrl("/", origin, false), "https://business.example/");
 });
