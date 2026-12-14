@@ -414,11 +414,6 @@ h3 {
   align-items: center;
   min-height: 44px;
 }
-.footer-note {
-  width: 100%;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
 .skip-link {
   position: absolute;
   left: 1rem;

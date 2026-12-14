@@ -22,10 +22,6 @@ export async function SiteFooter() {
           <Link href="/contact">Contact</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>
-        <p className="footer-note">
-          Website in preparation · Service details and portfolio content are
-          being confirmed.
-        </p>
       </div>
     </footer>
   );
