@@ -7,7 +7,7 @@ photos, services, FAQs, testimonials and business details. Visitors contact the
 owner by phone, email or Facebook; there are no visitor accounts or submission
 forms.
 
-[Visit EM Carpentry](https://em-carpentry.netlify.app/)
+[Visit EM Carpentry](https://em-carpentry.pages.dev/)
 
 ## Setup
 
