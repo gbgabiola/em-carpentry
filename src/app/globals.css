@@ -27,6 +27,22 @@
   --danger: #f08c7c;
   --success: #9fcb7e;
 }
+@media (prefers-color-scheme: dark) {
+  /* Without JavaScript, follow the system theme. */
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --background: #201b17;
+    --surface: #2c241e;
+    --foreground: #f7f0e5;
+    --muted: #c9bba9;
+    --line: #6b5947;
+    --accent: #e0bb76;
+    --button: #e0bb76;
+    --button-text: #281d12;
+    --danger: #f08c7c;
+    --success: #9fcb7e;
+  }
+}
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -123,44 +139,63 @@ h3 {
   font-weight: 400;
 }
 .theme-toggle {
+  /* Pixel sizes keep the control compact when visitors enlarge text. */
+  --segment: 36px;
+  --thumb: 34px;
+  --track-padding: 4px;
   position: relative;
   isolation: isolate;
   display: inline-grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, var(--segment));
   place-items: center;
-  flex-shrink: 0;
-  width: 84px;
-  min-width: 84px;
-  height: 44px;
+  flex: none;
   min-height: 44px;
-  padding: 4px;
+  padding: var(--track-padding);
   border: 1px solid var(--muted);
   border-radius: 999px;
   background: var(--surface);
   color: var(--muted);
 }
+.theme-toggle:hover {
+  border-color: var(--accent);
+}
+.theme-toggle:disabled {
+  cursor: default;
+}
 .theme-toggle::before {
   content: "";
   position: absolute;
   z-index: -1;
-  top: 4px;
-  left: 4px;
-  width: 34px;
-  height: 34px;
+  top: 50%;
+  left: calc(var(--track-padding) + (var(--segment) - var(--thumb)) / 2);
+  width: var(--thumb);
+  height: var(--thumb);
   border-radius: 50%;
-  background: var(--foreground);
+  background: var(--button);
+  transform: translateY(-50%);
   transition: transform 160ms ease;
 }
-.theme-toggle[aria-pressed="true"]::before {
-  transform: translateX(40px);
+:root[data-theme="dark"] .theme-toggle::before {
+  transform: translate(var(--segment), -50%);
 }
 .theme-toggle svg {
   width: 20px;
   height: 20px;
 }
-.theme-toggle[aria-pressed="false"] .theme-sun,
-.theme-toggle[aria-pressed="true"] .theme-moon {
-  color: var(--background);
+:root[data-theme="light"] .theme-sun,
+:root[data-theme="dark"] .theme-moon {
+  color: var(--button-text);
+}
+@media (forced-colors: active) {
+  .theme-toggle::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  :root[data-theme="light"] .theme-sun,
+  :root[data-theme="dark"] .theme-moon {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
 }
 .main-navigation {
   display: flex;
@@ -444,6 +479,14 @@ h3 {
   .brand-logo {
     width: 48px;
     height: 48px;
+  }
+  .theme-toggle {
+    --segment: 32px;
+    --thumb: 30px;
+  }
+  .theme-toggle svg {
+    width: 18px;
+    height: 18px;
   }
   .brand-link {
     font-size: 0.85rem;

@@ -1,5 +1,5 @@
 import { getSeoConfig } from "@/lib/seo/config";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import { siteConfig } from "@/config/site";
@@ -17,8 +17,17 @@ export const metadata: Metadata = {
   robots: { index: seo.indexingEnabled, follow: seo.indexingEnabled },
 };
 
-// Fixed script with no untrusted input; apply saved preference before the first paint.
-const themeScript = `try{document.documentElement.dataset.theme=localStorage.getItem('em-theme')==='dark'?'dark':'light'}catch{document.documentElement.dataset.theme='light'}`;
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf7f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#201b17" },
+  ],
+};
+
+// Fixed script with no untrusted input. Follow the system theme unless the
+// visitor chose light or dark, and apply it before the first paint.
+const themeScript = `(()=>{let t='system';try{t=localStorage.getItem('em-theme')||'system'}catch{}const d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches),r=document.documentElement;r.dataset.theme=d?'dark':'light';r.style.colorScheme=d?'dark':'light'})()`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
