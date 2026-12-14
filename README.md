@@ -60,6 +60,10 @@ the backend values in .env.local blank to use fallback content.
 For Cloudflare Pages, use `npm run build:pages` as the build command and `out`
 as the output directory. No build command deploys the website.
 
+To release, push an annotated `vX.Y.Z` tag on `main` that matches the
+package.json version. The release workflow publishes the tag message as the
+release notes after the quality checks pass.
+
 ## License
 
 The code is available under the [MIT License](LICENSE). The EM Carpentry name,
