@@ -5,8 +5,7 @@
 Carpentry and home-maintenance website with a private owner CMS for projects,
 photos, services, FAQs, testimonials and business details. Visitors contact the
 owner by phone, email or Facebook; there are no visitor accounts or submission
-forms. The site follows the device's light or dark theme, with a toggle to
-switch.
+forms.
 
 [Visit EM Carpentry](https://em-carpentry.netlify.app/)
 
@@ -63,4 +62,5 @@ as the output directory. No build command deploys the website.
 
 ## License
 
-No licence has been specified.
+The code is available under the [MIT License](LICENSE). The EM Carpentry name,
+logo and project photos belong to the business and are not covered by it.
