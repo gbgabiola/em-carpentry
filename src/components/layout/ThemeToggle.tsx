@@ -2,13 +2,25 @@
 
 import { useEffect, useState } from "react";
 
+function setTheme(theme: "light" | "dark") {
+  const root = document.documentElement;
+  if (root.dataset.theme === theme) return;
+  // Switch colours instantly; hover transitions would otherwise fade the whole page.
+  const pause = document.createElement("style");
+  pause.textContent =
+    "*,*::after,*:not(.theme-toggle)::before{transition:none!important}";
+  document.head.appendChild(pause);
+  root.dataset.theme = theme;
+  void getComputedStyle(document.body).backgroundColor;
+  requestAnimationFrame(() => requestAnimationFrame(() => pause.remove()));
+}
+
 export function ThemeToggle() {
   const [dark, setDark] = useState(false);
   useEffect(() => {
     // Restore after hydration too: a streamed document can replace early attributes.
     try {
-      document.documentElement.dataset.theme =
-        localStorage.getItem("em-theme") === "dark" ? "dark" : "light";
+      setTheme(localStorage.getItem("em-theme") === "dark" ? "dark" : "light");
     } catch {
       if (!document.documentElement.dataset.theme)
         document.documentElement.dataset.theme = "light";
@@ -23,8 +35,7 @@ export function ThemeToggle() {
     });
     const onStorage = (event: StorageEvent) => {
       if (event.key === "em-theme" || event.key === null) {
-        document.documentElement.dataset.theme =
-          event.newValue === "dark" ? "dark" : "light";
+        setTheme(event.newValue === "dark" ? "dark" : "light");
       }
     };
     window.addEventListener("storage", onStorage);
@@ -37,7 +48,7 @@ export function ThemeToggle() {
   function toggle() {
     const next =
       document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
+    setTheme(next);
     setDark(next === "dark");
     try {
       localStorage.setItem("em-theme", next);
