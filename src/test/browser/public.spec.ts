@@ -128,7 +128,9 @@ test("protected pages redirect to sign-in without exposing owner content", async
 }) => {
   await page.goto("/admin/projects");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Welcome back",
+  );
 });
 
 test("provider outages keep the portfolio fallback and contact navigation usable", async ({
