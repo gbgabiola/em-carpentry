@@ -49,3 +49,11 @@ export function getSeoConfig() {
     SITE_INDEXING_ENABLED: process.env.SITE_INDEXING_ENABLED,
   });
 }
+
+// The static export serves every page at a trailing-slash URL, which Next.js
+// also uses for canonical links; sitemap entries must match those exactly.
+export function pageUrl(path: string, origin: string, staticOutput: boolean) {
+  const url = new URL(path, origin);
+  if (staticOutput && !url.pathname.endsWith("/")) url.pathname += "/";
+  return url.href;
+}
