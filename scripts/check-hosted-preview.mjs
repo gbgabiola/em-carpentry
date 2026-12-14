@@ -68,16 +68,14 @@ for (const path of ["/api/enquiries", "/api/reviews"]) {
     headers: { Origin: origin.origin, "Content-Type": "application/json" },
     body: "{}",
   });
-  assert.equal(response.status, 410, path);
-  assert.match(response.headers.get("cache-control") || "", /no-store/);
+  assert.equal(response.status, 404, path);
   await response.body?.cancel();
-  console.log(`PASS retired public submission endpoint: ${path}`);
+  console.log(`PASS removed public submission endpoint: ${path}`);
 }
 const tokenResponse = await request("/api/intake/token?kind=enquiry");
-assert.equal(tokenResponse.status, 410);
-assert.match(tokenResponse.headers.get("cache-control") || "", /no-store/);
+assert.equal(tokenResponse.status, 404);
 await tokenResponse.body?.cancel();
-console.log("PASS retired form-token endpoint cannot issue tokens");
+console.log("PASS removed form-token endpoint does not exist");
 const robots = await request("/robots.txt");
 assert.equal(robots.status, 200);
 assert.match(await robots.text(), /Disallow: \//);

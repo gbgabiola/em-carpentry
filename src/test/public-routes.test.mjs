@@ -154,24 +154,19 @@ test("unavailable private media is never stored or MIME-sniffed", async () => {
   }
 });
 
-test("public submission endpoints reject requests without accepting customer data", async () => {
+test("removed submission and token endpoints do not exist", async () => {
   for (const route of ["/api/enquiries", "/api/reviews"]) {
     const response = await fetch(origin + route, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ example: "not collected" }),
     });
-    assert.equal(response.status, 410);
-    assert.match(response.headers.get("cache-control"), /no-store/);
-    assert.match((await response.json()).error, /no longer available/);
+    assert.equal(response.status, 404, route);
+    await response.arrayBuffer();
   }
-});
-
-test("retired token endpoint cannot issue a security token", async () => {
-  const response = await fetch(`${origin}/api/intake/token?kind=enquiry`);
-  assert.equal(response.status, 410);
-  assert.match(response.headers.get("cache-control"), /no-store/);
-  assert.equal((await response.json()).token, undefined);
+  const token = await fetch(`${origin}/api/intake/token?kind=enquiry`);
+  assert.equal(token.status, 404);
+  await token.arrayBuffer();
 });
 
 test("logo is served and robots blocks unfinished content", async () => {

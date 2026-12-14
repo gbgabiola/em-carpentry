@@ -38,7 +38,7 @@ test("feedback is shared through Facebook and never collected on the website", a
   ).toHaveAttribute("href", "https://www.facebook.com/EMscarpentryworks");
 });
 
-test("retired submission APIs stay closed even when old intake settings are enabled", async ({
+test("removed submission APIs do not exist even when old intake settings are enabled", async ({
   request,
 }) => {
   for (const path of ["/api/enquiries", "/api/reviews"]) {
@@ -48,11 +48,9 @@ test("retired submission APIs stay closed even when old intake settings are enab
         description: "Replace a damaged back door and adjust the frame.",
       },
     });
-    expect(response.status()).toBe(410);
-    expect(response.headers()["cache-control"]).toContain("no-store");
-    expect(await response.json()).not.toHaveProperty("success");
+    expect(response.status()).toBe(404);
   }
   expect((await request.get("/api/intake/token?kind=enquiry")).status()).toBe(
-    410,
+    404,
   );
 });
