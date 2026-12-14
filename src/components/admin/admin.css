@@ -163,6 +163,9 @@
 .cms-main h2 {
   font-size: 1.2rem;
 }
+.cms-main section:not(.cms-stack, .cms-notice, .cms-backup) > h2 {
+  margin-bottom: 1rem;
+}
 .cms-page-heading .eyebrow {
   margin-bottom: 0.65rem;
 }
@@ -323,5 +326,15 @@
   }
   .cms-menu-button {
     display: none;
+  }
+}
+@media (hover: hover) {
+  .cms-menu-button:hover,
+  .cms-drawer-header > button:hover {
+    background: var(--background);
+    border-color: var(--muted);
+  }
+  .cms-toolbar-actions > a:hover {
+    color: var(--accent);
   }
 }

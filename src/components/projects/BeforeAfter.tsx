@@ -5,8 +5,8 @@ export function BeforeAfter({
   before,
   after,
 }: {
-  before: { id: string; alt: string };
-  after: { id: string; alt: string };
+  before: { id: string; alt: string; src?: string };
+  after: { id: string; alt: string; src?: string };
 }) {
   const [position, setPosition] = useState(50);
   const id = useId();
@@ -19,7 +19,7 @@ export function BeforeAfter({
       </p>
       <div className="comparison-frame">
         <Image
-          src={`/media/${after.id}`}
+          src={after.src ?? `/media/${after.id}`}
           alt={`After: ${after.alt}`}
           fill
           sizes="(max-width: 760px) 100vw, 72rem"
@@ -30,7 +30,7 @@ export function BeforeAfter({
           style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
         >
           <Image
-            src={`/media/${before.id}`}
+            src={before.src ?? `/media/${before.id}`}
             alt={`Before: ${before.alt}`}
             fill
             sizes="(max-width: 760px) 100vw, 72rem"

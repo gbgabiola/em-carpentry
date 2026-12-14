@@ -1,0 +1,115 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import { ProjectCards } from "./ProjectCards";
+import type { PortfolioProject } from "@/features/projects/data";
+export function PortfolioBrowser({
+  projects,
+}: {
+  projects: PortfolioProject[];
+}) {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  const [page, setPage] = useState(0);
+  const [draftQuery, setDraftQuery] = useState("");
+  const [draftCategory, setDraftCategory] = useState("");
+  useEffect(() => {
+    const restore = () => {
+      const search = new URLSearchParams(window.location.search);
+      const q = (search.get("q") ?? "").slice(0, 100);
+      const c = (search.get("category") ?? "").slice(0, 80);
+      setQuery(q);
+      setDraftQuery(q);
+      setCategory(c);
+      setDraftCategory(c);
+      setPage(
+        Math.max(
+          0,
+          Math.min(10000, parseInt(search.get("page") ?? "0", 10) || 0),
+        ),
+      );
+    };
+    restore();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  function navigate(q: string, c: string, p: number) {
+    setQuery(q);
+    setCategory(c);
+    setPage(p);
+    const search = new URLSearchParams({ q, category: c, page: String(p) });
+    window.history.pushState(null, "", `/projects/?${search}`);
+  }
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    navigate(draftQuery.trim(), draftCategory.trim(), 0);
+  }
+  const filtered = projects.filter(
+    (project) =>
+      (!query || project.title.toLowerCase().includes(query.toLowerCase())) &&
+      (!category || project.category === category),
+  );
+  const visible = filtered.slice(page * 12, page * 12 + 12);
+  return (
+    <>
+      <form className="project-search" action="/projects/" onSubmit={submit}>
+        <label>
+          Search projects
+          <input
+            type="search"
+            name="q"
+            maxLength={100}
+            value={draftQuery}
+            onChange={(e) => setDraftQuery(e.target.value)}
+          />
+        </label>
+        <label>
+          Category
+          <input
+            name="category"
+            maxLength={80}
+            value={draftCategory}
+            onChange={(e) => setDraftCategory(e.target.value)}
+            placeholder="All categories"
+          />
+        </label>
+        <button type="submit" className="button button-primary">
+          Search
+        </button>
+      </form>
+      {visible.length ? (
+        <ProjectCards projects={visible} />
+      ) : (
+        <section className="empty-panel">
+          <h2>
+            {query || category || page
+              ? "No matching projects"
+              : "No projects published yet"}
+          </h2>
+          <p>
+            Approved photographs and descriptions appear here after publication.
+          </p>
+        </section>
+      )}
+      <nav aria-label="Project pages" className="button-row">
+        {page > 0 && (
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => navigate(query, category, page - 1)}
+          >
+            Previous page
+          </button>
+        )}
+        {filtered.length > (page + 1) * 12 && (
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => navigate(query, category, page + 1)}
+          >
+            Next page
+          </button>
+        )}
+      </nav>
+    </>
+  );
+}

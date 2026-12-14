@@ -1,8 +1,12 @@
+import { getPublication } from "@/features/content/publication";
 import "server-only";
 import { createPublicClient } from "@/lib/db/server";
 import type { Service } from "@/types/database";
 import { defaultFaqs } from "./defaults";
 export async function getServices() {
+  const publication = await getPublication();
+  if (publication)
+    return { services: publication.services, unavailable: false };
   const client = createPublicClient();
   if (!client) return { services: [] as Service[], unavailable: false };
   const result = await client
@@ -16,6 +20,8 @@ export async function getServices() {
   return { services: result.data || [], unavailable: !!result.error };
 }
 export async function getFaqs() {
+  const publication = await getPublication();
+  if (publication) return { faqs: publication.faqs, unavailable: false };
   const client = createPublicClient();
   if (!client) return { faqs: defaultFaqs, unavailable: false };
   const result = await client

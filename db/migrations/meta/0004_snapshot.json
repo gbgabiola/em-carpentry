@@ -1,0 +1,258 @@
+{
+  "id": "0ef0e3cc-ce80-46d3-aa13-f21f324b85de",
+  "prevId": "7d614703-cb8d-4dc4-9229-ee877892f6b4",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "cms.entries": {
+      "name": "entries",
+      "schema": "cms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content": {
+          "name": "content",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "entry_kind_updated": {
+          "name": "entry_kind_updated",
+          "columns": [
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "one_settings_entry": {
+          "name": "one_settings_entry",
+          "columns": [
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"cms\".\"entries\".\"kind\" = 'settings'",
+          "concurrently": false
+        },
+        "entry_slug": {
+          "name": "entry_slug",
+          "columns": [
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "(\"content\"->>'slug')",
+              "isExpression": true,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"cms\".\"entries\".\"kind\" in ('projects','services')",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "entry_kind": {
+          "name": "entry_kind",
+          "value": "\"cms\".\"entries\".\"kind\" in ('projects','services','faqs','testimonials','settings')"
+        },
+        "entry_object": {
+          "name": "entry_object",
+          "value": "jsonb_typeof(\"cms\".\"entries\".\"content\") = 'object'"
+        },
+        "entry_revision": {
+          "name": "entry_revision",
+          "value": "\"cms\".\"entries\".\"revision\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "cms.publications": {
+      "name": "publications",
+      "schema": "cms",
+      "columns": {
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "name": "publications_revision_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "cms",
+            "type": "always"
+          }
+        },
+        "content": {
+          "name": "content",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "cms.site_deployment": {
+      "name": "site_deployment",
+      "schema": "cms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "default": 1
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "confirmed_at": {
+          "name": "confirmed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "site_deployment_revision_publications_revision_fk": {
+          "name": "site_deployment_revision_publications_revision_fk",
+          "tableFrom": "site_deployment",
+          "columnsFrom": [
+            "revision"
+          ],
+          "tableTo": "publications",
+          "schemaTo": "cms",
+          "columnsTo": [
+            "revision"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "one_site_deployment": {
+          "name": "one_site_deployment",
+          "value": "\"cms\".\"site_deployment\".\"id\" = 1"
+        },
+        "deployment_confirmation": {
+          "name": "deployment_confirmation",
+          "value": "(\"cms\".\"site_deployment\".\"revision\" is null) = (\"cms\".\"site_deployment\".\"confirmed_at\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {
+    "cms": "cms"
+  },
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

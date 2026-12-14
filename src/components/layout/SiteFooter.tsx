@@ -11,11 +11,17 @@ export async function SiteFooter() {
           <p className="font-semibold">{siteConfig.name}</p>
           <p className="mt-2 text-sm text-muted">{business.service_area}</p>
         </div>
-        <div className="flex flex-wrap gap-6 text-sm">
-          <Link href="/contact">Contact</Link>
+        <nav aria-label="Footer" className="footer-links">
+          {!business.unavailable && (
+            <>
+              <a href={business.contact.phoneHref}>{business.contact.phone}</a>
+              <a href={business.contact.emailHref}>Email</a>
+            </>
+          )}
           <a href={business.contact.facebookHref}>Facebook</a>
+          <Link href="/contact">Contact</Link>
           <Link href="/privacy">Privacy</Link>
-        </div>
+        </nav>
         <p className="footer-note">
           Website in preparation · Service details and portfolio content are
           being confirmed.

@@ -15,7 +15,7 @@ export async function generateMetadata() {
 }
 export default async function ContactPage() {
   // Keep current contact details available after a backend-free build.
-  await connection();
+  if (process.env.SITE_OUTPUT !== "static") await connection();
   const business = await getBusiness();
   return (
     <div className="page-stack">

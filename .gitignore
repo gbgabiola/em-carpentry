@@ -33,3 +33,8 @@ supabase/.branches/
 # Optional browser-test reports and artifacts
 playwright-report/
 test-results/
+!db/migrations/*.sql
+
+# Local Cloudflare state
+.wrangler/
+.neon

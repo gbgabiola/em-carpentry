@@ -11,16 +11,18 @@ export function ContentFilters({
   statuses: readonly { value: string; label: string }[];
 }) {
   return (
-    <form action={path} className="owner-form">
-      <label htmlFor="inbox-status-filter">Filter by publication</label>
-      <select id="inbox-status-filter" name="status" defaultValue={status}>
-        <option value="">All publication states</option>
-        {statuses.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+    <form action={path} className="filter-form">
+      <div className="filter-field">
+        <label htmlFor="inbox-status-filter">Filter by publication</label>
+        <select id="inbox-status-filter" name="status" defaultValue={status}>
+          <option value="">All publication states</option>
+          {statuses.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
       <button type="submit" className="button button-primary">
         Apply filter
       </button>

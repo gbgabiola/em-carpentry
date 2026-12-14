@@ -158,6 +158,7 @@ export default async function AdminReviewsPage({
                 <ActionForm
                   action={deleteTestimonial}
                   label="Delete permanently"
+                  tone="danger"
                 >
                   <input type="hidden" name="id" value={review.id} />
                   <label>

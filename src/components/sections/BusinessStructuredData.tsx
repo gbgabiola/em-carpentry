@@ -28,7 +28,7 @@ export async function BusinessStructuredData() {
   };
   return (
     <script id="business-structured-data" type="application/ld+json">
-      {JSON.stringify(data).replaceAll("<", "\u003c")}
+      {JSON.stringify(data).replaceAll("<", "\\u003c")}
     </script>
   );
 }
