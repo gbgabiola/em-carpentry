@@ -55,6 +55,14 @@ button,
 summary {
   cursor: pointer;
 }
+a,
+button,
+summary {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 5px;
@@ -252,6 +260,17 @@ h3 {
 .button-primary {
   background: var(--button);
   color: var(--button-text);
+}
+.button-secondary {
+  border: 1px solid var(--muted);
+  color: var(--foreground);
+}
+.button-danger {
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+.danger-link {
+  color: var(--danger);
 }
 .text-link {
   text-decoration: underline;
@@ -468,8 +487,13 @@ h3 {
 }
 
 .owner-form {
+  display: grid;
+  gap: 1.2rem;
   max-width: 48rem;
   margin-block: 1.5rem;
+}
+.owner-form .button {
+  justify-self: start;
 }
 .owner-form fieldset {
   display: grid;
@@ -477,6 +501,7 @@ h3 {
   gap: 1.2rem;
 }
 .owner-form label,
+.filter-field,
 .project-search label {
   display: grid;
   gap: 0.4rem;
@@ -495,8 +520,13 @@ select {
   color: var(--foreground);
   padding: 0.7rem;
   min-width: 0;
+  min-height: 3rem;
   width: 100%;
   font: inherit;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 .owner-form .checkbox-label {
   display: flex;
@@ -506,6 +536,7 @@ select {
 input[type="checkbox"] {
   width: 1.2rem;
   height: 1.2rem;
+  min-height: 0;
   flex-shrink: 0;
 }
 .form-message {
@@ -513,11 +544,19 @@ input[type="checkbox"] {
   border-left: 3px solid var(--accent);
   padding-left: 1rem;
 }
+.filter-form,
 .project-search {
   display: flex;
   align-items: end;
   flex-wrap: wrap;
   gap: 1rem;
+}
+.filter-form {
+  max-width: 40rem;
+  margin-block: 1.5rem;
+}
+.filter-field {
+  flex: 1 1 14rem;
 }
 .record-list {
   display: grid;
@@ -611,7 +650,7 @@ input[type="checkbox"] {
   gap: 1.1rem;
   max-width: 32rem;
 }
-.action-form > label,
+.action-form label,
 .owner-password-field {
   display: grid;
   gap: 0.4rem;
@@ -619,6 +658,45 @@ input[type="checkbox"] {
 }
 .action-form .button {
   justify-self: start;
+}
+.action-form fieldset {
+  display: grid;
+  gap: 1.1rem;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.action-form legend {
+  padding-inline: 0.4rem;
+  font-weight: 700;
+}
+.action-form fieldset > p {
+  color: var(--muted);
+}
+.action-form .checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+.checkbox-label > input {
+  margin-top: 0.25rem;
+}
+.cms-stack {
+  display: grid;
+  gap: 1rem;
+}
+.cms-stack .cms-card-grid[hidden] {
+  display: none;
+}
+button.text-link {
+  justify-self: start;
+  align-self: flex-start;
+  text-align: start;
+}
+button.text-link:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 /* Owner sign-in, recovery and access checks */
@@ -933,5 +1011,40 @@ input[type="checkbox"] {
   }
   .auth-panel {
     padding: 3rem 3.5rem;
+  }
+}
+
+/* Restrained hover feedback for pointer devices only. */
+@media (hover: hover) {
+  .button-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--button) 88%, var(--background));
+    text-decoration: none;
+  }
+  .danger-link:hover:not(:disabled) {
+    color: var(--danger);
+  }
+  .button-secondary:hover:not(:disabled) {
+    border-color: var(--accent);
+    text-decoration: none;
+  }
+  .button-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+    text-decoration: none;
+  }
+  .text-link:hover:not(:disabled),
+  .contact-options a:hover,
+  .faq-list summary:hover,
+  .content-editor summary:hover,
+  .footer-links a:hover,
+  .main-navigation a:hover {
+    color: var(--accent);
+  }
+  input:not([type="hidden"], :disabled):hover,
+  select:not(:disabled):hover,
+  textarea:not(:disabled):hover {
+    border-color: var(--muted);
+  }
+  .project-card:has(h2 a:hover) .portfolio-image {
+    opacity: 0.92;
   }
 }

@@ -135,7 +135,7 @@ export function PhotoLibrary({ enabled }: { enabled: boolean }) {
       </section>
     );
   return (
-    <section className="page-stack">
+    <section className="cms-stack">
       <h2>Photo library</h2>
       <p>
         Uploads stay private. A photo becomes public only when an approved
@@ -150,7 +150,10 @@ export function PhotoLibrary({ enabled }: { enabled: boolean }) {
       >
         Reload photo library
       </button>
-      <div className="cms-card-grid">
+      {!photos.length && (
+        <p className="empty-panel">No private photos have been uploaded yet.</p>
+      )}
+      <div className="cms-card-grid" hidden={!photos.length}>
         {photos.map((photo) => (
           <article className="cms-card" key={photo.id}>
             <PrivatePhotoPreview id={photo.id} alt="Private library photo" />
@@ -175,7 +178,7 @@ export function PhotoLibrary({ enabled }: { enabled: boolean }) {
             </button>
             <button
               type="button"
-              className="text-link"
+              className="text-link danger-link"
               disabled={busy || photo.used}
               onClick={() => remove(photo.id)}
             >

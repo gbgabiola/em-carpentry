@@ -99,7 +99,11 @@ export default async function EditProjectPage({
                   </select>
                 </label>
               </ActionForm>
-              <ActionForm action={removeImage} label="Remove photo permanently">
+              <ActionForm
+                action={removeImage}
+                label="Remove photo permanently"
+                tone="danger"
+              >
                 <input type="hidden" name="id" value={image.id} />
               </ActionForm>
             </div>
