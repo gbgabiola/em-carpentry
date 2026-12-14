@@ -24,9 +24,10 @@ export default async function PrivacyPage() {
         <h2>Using this website</h2>
         <p>
           This website does not collect enquiry or review submissions. There are
-          no visitor accounts, advertising or analytics scripts. Your light or
-          dark theme choice is stored in your browser as em-theme. Clear your
-          browser’s site storage to remove it.
+          no visitor accounts, advertising or analytics scripts. The website
+          follows your device’s light or dark setting. If you choose a theme
+          with the toggle, that choice is stored in your browser as em-theme.
+          Clear your browser’s site storage to remove it.
         </p>
         <h2>Contacting the business</h2>
         <p>
