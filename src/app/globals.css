@@ -64,13 +64,6 @@ body {
 a {
   text-underline-offset: 0.3em;
 }
-a:hover {
-  text-decoration: underline;
-}
-button,
-summary {
-  cursor: pointer;
-}
 a,
 button,
 summary {
@@ -78,6 +71,13 @@ summary {
     background-color 150ms ease,
     border-color 150ms ease,
     color 150ms ease;
+}
+a:hover {
+  text-decoration: underline;
+}
+button,
+summary {
+  cursor: pointer;
 }
 :focus-visible {
   outline: 3px solid var(--accent);
@@ -359,7 +359,7 @@ h3 {
   gap: 2rem;
   align-items: center;
 }
-.contact-band p:not(.eyebrow) {
+.contact-band p:where(:not(.eyebrow)) {
   color: var(--muted);
   margin-top: 1rem;
 }
@@ -374,7 +374,7 @@ h3 {
   margin-block: 1.2rem;
   color: var(--muted);
 }
-.prose-block h2:not(:first-child) {
+.prose-block h2:where(:not(:first-child)) {
   margin-top: 2.5rem;
 }
 .contact-grid {
@@ -881,6 +881,9 @@ button.text-link:disabled {
   border-radius: 0.5rem;
   font-size: 1rem;
 }
+.password-input input {
+  padding-right: 4.75rem;
+}
 .auth-field input:focus-visible,
 .owner-password-field input:focus-visible {
   outline-offset: 2px;
@@ -892,9 +895,6 @@ button.text-link:disabled {
 }
 .password-input {
   position: relative;
-}
-.password-input input {
-  padding-right: 4.75rem;
 }
 .password-reveal {
   position: absolute;
