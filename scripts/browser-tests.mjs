@@ -3,9 +3,13 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 const root = fileURLToPath(new URL("../", import.meta.url));
+// Keep a browser location set by the environment, such as the preinstalled
+// browsers of the Playwright container image used in CI.
 const browserEnvironment = {
   ...process.env,
-  PLAYWRIGHT_BROWSERS_PATH: join(root, ".verification/browsers"),
+  PLAYWRIGHT_BROWSERS_PATH:
+    process.env.PLAYWRIGHT_BROWSERS_PATH ||
+    join(root, ".verification/browsers"),
 };
 // Optional workspace-local libraries support restricted Linux development hosts.
 const localLibraries = join(
