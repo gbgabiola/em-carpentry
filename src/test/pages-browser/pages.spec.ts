@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page, type Route } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 const origin = "http://127.0.0.1:3110";
 const snapshot = {
@@ -456,17 +456,33 @@ test("owner recovery requests email and resets without retaining the recovery to
 }) => {
   let requests = 0;
   let resets = 0;
+  // Answer CORS preflights before reading a request body: a preflight has none.
+  const reply = (route: Route, body: unknown) =>
+    route.fulfill({
+      contentType: "application/json",
+      headers: {
+        "access-control-allow-origin": origin,
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "POST, OPTIONS",
+        "access-control-allow-headers":
+          route.request().headers()["access-control-request-headers"] ??
+          "Content-Type, X-Neon-Client-Info",
+      },
+      body: JSON.stringify(body),
+    });
   await page.route("**/auth/request-password-reset", async (route) => {
+    if (route.request().method() === "OPTIONS") return reply(route, {});
     requests++;
     expect(route.request().postDataJSON().redirectTo).toBe(
       new URL("/login/recovery/", page.url()).href,
     );
-    await route.fulfill({ json: { status: true } });
+    await reply(route, { status: true });
   });
   await page.route("**/auth/reset-password", async (route) => {
+    if (route.request().method() === "OPTIONS") return reply(route, {});
     resets++;
     expect(route.request().postDataJSON().token).toBe("a".repeat(32));
-    await route.fulfill({ json: { status: true } });
+    await reply(route, { status: true });
   });
   await page.goto("/login/recovery/");
   await page.getByLabel("Email", { exact: true }).fill("owner@example.test");
