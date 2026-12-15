@@ -194,7 +194,7 @@ test("contact and reviews offer direct channels without collecting visitor detai
   expect(external).toEqual([]);
 });
 
-test("privacy notice describes direct contact, current providers and retained legacy records", async ({
+test("privacy notice describes direct contact, current providers and deleted legacy records", async ({
   page,
 }) => {
   await page.goto("/privacy/");
@@ -215,6 +215,12 @@ test("privacy notice describes direct contact, current providers and retained le
       name: "Earlier website submissions and backups",
     }),
   ).toBeVisible();
+  await expect(
+    page.getByText("have been deleted from the former website backend", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await expect(page.getByText(/legacy backend/)).toHaveCount(0);
 });
 
 test("signed-out visitors to owner pages are sent to sign-in without loading owner content", async ({

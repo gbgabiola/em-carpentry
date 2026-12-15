@@ -82,18 +82,14 @@ export default async function PrivacyPage() {
         </p>
         <h2>Earlier website submissions and backups</h2>
         <p>
-          New website submissions have been removed. Earlier submissions remain
-          private while they are retained under the previously agreed policy:
-          closed enquiries for {retention.closedEnquiryDays} days after closure;
-          unpublished reviews for {retention.unpublishedReviewDays} days from
-          submission or removal from publication. Published feedback remains
-          while displayed with valid permission. Earlier security identifiers
-          are removed after their existing expiry on the next successful
-          cleanup.
+          New website submissions have been removed. Earlier enquiries and
+          reviews submitted through the website, and their security identifiers,
+          have been deleted from the former website backend. Published
+          testimonials remain only while displayed with valid permission.
         </p>
         <p>
           {
-            "Unpublished testimonials expire after 30 days. Authorised dashboard requests remove expired records, and an hourly cleanup task does so when enabled. Outages or paused services can delay deletion. Obsolete publication copies are rotated after 30 days; the confirmed live publication remains while displayed. Earlier submissions remain in the separate legacy backend under its existing cleanup schedule."
+            "Unpublished testimonials expire after 30 days. Authorised dashboard requests remove expired records, and an hourly cleanup task does so when enabled. Outages or paused services can delay deletion. Obsolete publication copies are rotated after 30 days; the confirmed live publication remains while displayed."
           }{" "}
           Downloaded website backups are rotated manually after{" "}
           {retention.backupDays} days. Removing submission forms does not delete
