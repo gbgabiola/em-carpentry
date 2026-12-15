@@ -50,10 +50,10 @@ export function getSeoConfig() {
   });
 }
 
-// The static export serves every page at a trailing-slash URL, which Next.js
-// also uses for canonical links; sitemap entries must match those exactly.
-export function pageUrl(path: string, origin: string, staticOutput: boolean) {
+// The site serves every page at a trailing-slash URL, which Next.js also uses
+// for canonical links; sitemap entries must match those exactly.
+export function pageUrl(path: string, origin: string) {
   const url = new URL(path, origin);
-  if (staticOutput && !url.pathname.endsWith("/")) url.pathname += "/";
+  if (!url.pathname.endsWith("/")) url.pathname += "/";
   return url.href;
 }

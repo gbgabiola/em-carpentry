@@ -1,4 +1,3 @@
-import { connection } from "next/server";
 import { getBusiness } from "@/features/business/data";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
@@ -8,14 +7,10 @@ export async function generateMetadata() {
   return createPageMetadata(
     "/contact",
     "Contact",
-    business.unavailable
-      ? "Contact EM Carpentry & Home Maintenance to discuss your project in Geelong and nearby areas."
-      : `Request a quote or discuss your project with EM Carpentry & Home Maintenance. Call ${business.contact.phone} or email the business.`,
+    `Request a quote or discuss your project with EM Carpentry & Home Maintenance. Call ${business.contact.phone} or email the business.`,
   );
 }
 export default async function ContactPage() {
-  // Keep current contact details available after a backend-free build.
-  if (process.env.SITE_OUTPUT !== "static") await connection();
   const business = await getBusiness();
   return (
     <div className="page-stack">
@@ -24,13 +19,6 @@ export default async function ContactPage() {
         title="Let’s talk about your project."
         description="Tell us what you have in mind. The business owner will respond personally to your enquiry."
       />
-      {business.unavailable && (
-        <p role="status" className="form-message">
-          We couldn’t load updated contact information. The details below are
-          the previously verified site defaults. Check the business Facebook
-          page for current details before sharing personal information.
-        </p>
-      )}
       <div className="contact-grid">
         <section
           className="contact-options"

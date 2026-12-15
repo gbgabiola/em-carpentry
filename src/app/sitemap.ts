@@ -7,13 +7,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { origin, indexingEnabled } = getSeoConfig();
   if (!origin || !indexingEnabled) return [];
   const projects = await getPublishedProjectUrls();
-  const staticOutput = process.env.SITE_OUTPUT === "static";
   return [
     ...publicRoutes.map((path) => ({
-      url: pageUrl(path, origin, staticOutput),
+      url: pageUrl(path, origin),
     })),
     ...projects.map((project) => ({
-      url: pageUrl(`/projects/${project.slug}`, origin, staticOutput),
+      url: pageUrl(`/projects/${project.slug}`, origin),
       lastModified: project.updated_at,
     })),
   ];

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ProjectCards } from "./ProjectCards";
 import type { PortfolioProject } from "@/features/projects/data";
 export function PortfolioBrowser({
@@ -10,17 +10,24 @@ export function PortfolioBrowser({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [page, setPage] = useState(0);
-  const [draftQuery, setDraftQuery] = useState("");
-  const [draftCategory, setDraftCategory] = useState("");
+  // The fields are uncontrolled so that React never overwrites what a visitor
+  // types, including text entered before the page's scripts have loaded.
+  const queryField = useRef<HTMLInputElement>(null);
+  const categoryField = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    const restore = () => {
+    const restore = (event?: PopStateEvent) => {
       const search = new URLSearchParams(window.location.search);
       const q = (search.get("q") ?? "").slice(0, 100);
       const c = (search.get("category") ?? "").slice(0, 80);
       setQuery(q);
-      setDraftQuery(q);
       setCategory(c);
-      setDraftCategory(c);
+      // On first load keep any text already typed; history navigation restores
+      // the fields to match the address.
+      for (const [field, value] of [
+        [queryField.current, q],
+        [categoryField.current, c],
+      ] as const)
+        if (field && (event || !field.value)) field.value = value;
       setPage(
         Math.max(
           0,
@@ -41,8 +48,6 @@ export function PortfolioBrowser({
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // Read the fields themselves: text typed before the page finished loading
-    // is in the form but not yet in component state.
     const form = new FormData(event.currentTarget);
     const q = String(form.get("q") ?? "")
       .trim()
@@ -50,8 +55,8 @@ export function PortfolioBrowser({
     const c = String(form.get("category") ?? "")
       .trim()
       .slice(0, 80);
-    setDraftQuery(q);
-    setDraftCategory(c);
+    if (queryField.current) queryField.current.value = q;
+    if (categoryField.current) categoryField.current.value = c;
     navigate(q, c, 0);
   }
   const filtered = projects.filter(
@@ -65,21 +70,14 @@ export function PortfolioBrowser({
       <form className="project-search" action="/projects/" onSubmit={submit}>
         <label>
           Search projects
-          <input
-            type="search"
-            name="q"
-            maxLength={100}
-            value={draftQuery}
-            onChange={(e) => setDraftQuery(e.target.value)}
-          />
+          <input type="search" name="q" maxLength={100} ref={queryField} />
         </label>
         <label>
           Category
           <input
             name="category"
             maxLength={80}
-            value={draftCategory}
-            onChange={(e) => setDraftCategory(e.target.value)}
+            ref={categoryField}
             placeholder="All categories"
           />
         </label>

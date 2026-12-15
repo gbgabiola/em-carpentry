@@ -14,15 +14,9 @@ export async function ContactCta() {
         <Link className="button button-primary" href="/contact">
           Request a quote <span aria-hidden="true">↗</span>
         </Link>
-        {business.unavailable ? (
-          <Link className="text-link" href="/contact">
-            View contact options
-          </Link>
-        ) : (
-          <a className="text-link" href={business.contact.phoneHref}>
-            Call {business.contact.phone}
-          </a>
-        )}
+        <a className="text-link" href={business.contact.phoneHref}>
+          Call {business.contact.phone}
+        </a>
       </div>
     </section>
   );

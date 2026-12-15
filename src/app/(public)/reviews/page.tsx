@@ -1,5 +1,3 @@
-import { usesPublication } from "../../../server/content-api/publication-file.ts";
-import { connection } from "next/server";
 import { getBusiness } from "@/features/business/data";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { PageIntro } from "@/components/sections/PageIntro";
@@ -10,8 +8,6 @@ export const metadata = createPageMetadata(
   "Approved customer feedback and attributed Facebook testimonials for EM Carpentry & Home Maintenance.",
 );
 export default async function ReviewsPage() {
-  // Resolve currently published testimonials at request time until the static cutover.
-  if (!usesPublication()) await connection();
   const [data, business] = await Promise.all([getReviews(), getBusiness()]);
   return (
     <div className="page-stack">
@@ -48,11 +44,7 @@ export default async function ReviewsPage() {
         </div>
       ) : (
         <section className="empty-panel">
-          <h2>
-            {data.unavailable
-              ? "Reviews are temporarily unavailable."
-              : "No reviews published yet."}
-          </h2>
+          <h2>No reviews published yet.</h2>
           <p>
             Only approved feedback with publication permission is displayed
             here.

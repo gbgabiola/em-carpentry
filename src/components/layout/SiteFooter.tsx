@@ -12,12 +12,8 @@ export async function SiteFooter() {
           <p className="mt-2 text-sm text-muted">{business.service_area}</p>
         </div>
         <nav aria-label="Footer" className="footer-links">
-          {!business.unavailable && (
-            <>
-              <a href={business.contact.phoneHref}>{business.contact.phone}</a>
-              <a href={business.contact.emailHref}>Email</a>
-            </>
-          )}
+          <a href={business.contact.phoneHref}>{business.contact.phone}</a>
+          <a href={business.contact.emailHref}>Email</a>
           <a href={business.contact.facebookHref}>Facebook</a>
           <Link href="/contact">Contact</Link>
           <Link href="/privacy">Privacy</Link>

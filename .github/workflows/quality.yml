@@ -22,12 +22,8 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: "1"
-      CMS_CONTENT_SOURCE: "supabase"
       SITE_INDEXING_ENABLED: "false"
       SITE_URL: ""
-      INTAKE_ENABLED: "false"
-      SUPABASE_URL: ""
-      SUPABASE_PUBLISHABLE_KEY: ""
     steps:
       - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -40,14 +36,10 @@ jobs:
           package-manager-cache: false
       - name: Install locked dependencies
         run: npm ci
-      - name: Lint, typecheck and production build
+      - name: Lint and typecheck
         run: npm run check
       - name: Run tests
         run: npm test
-      - name: Install Chromium, Firefox and WebKit for isolated browser tests
-        run: npm run browser:install -- --with-deps
-      - name: Run cross-browser desktop, phone and accessibility checks
-        run: npm run test:browser
       - name: Build isolated static Pages artifact
         env:
           NEXT_PUBLIC_NEON_AUTH_URL: https://auth.example.test/em_carpentry/auth
@@ -55,5 +47,7 @@ jobs:
         run: |
           node scripts/create-pages-fixtures.mjs
           npm run build:pages -- --publication .verification/pages-sample.json
-      - name: Run static Pages browser checks
+      - name: Install Chromium, Firefox and WebKit for isolated browser tests
+        run: npm run browser:install -- --with-deps
+      - name: Run cross-browser desktop, phone and accessibility checks
         run: npm run test:pages

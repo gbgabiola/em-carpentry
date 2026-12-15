@@ -1,10 +1,8 @@
-import { getPublication } from "@/features/content/publication";
-import type { BusinessSettings } from "@/types/database";
 import "server-only";
 import { cache } from "react";
-import { createPublicClient } from "@/lib/db/server";
 import { siteConfig } from "@/config/site";
-import { businessSchema } from "@/lib/validation/schemas";
+import { getPublication } from "@/features/content/publication";
+import type { BusinessSettings } from "@/types/database";
 export const getBusiness = cache(async () => {
   const fallback: Omit<BusinessSettings, "id"> = {
     about_text:
@@ -14,23 +12,9 @@ export const getBusiness = cache(async () => {
     email: siteConfig.contact.email,
     facebook_url: siteConfig.contact.facebookHref,
   };
-  const publication = await getPublication();
-  const client = publication ? null : createPublicClient();
-  let business = publication?.settings ?? fallback;
-  let unavailable = false;
-  if (client) {
-    const result = await client
-      .from("business_settings")
-      .select("*")
-      .eq("id", 1)
-      .single();
-    const parsed = businessSchema.safeParse(result.data);
-    if (!result.error && parsed.success) business = parsed.data;
-    else unavailable = true;
-  }
+  const business = (await getPublication()).settings ?? fallback;
   return {
     ...business,
-    unavailable,
     contact: {
       phone: business.phone,
       phoneHref: `tel:${business.phone.replace(/[ ()-]/g, "")}`,

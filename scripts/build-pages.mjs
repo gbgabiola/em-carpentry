@@ -83,15 +83,6 @@ try {
     join(stage, "next.config.ts"),
     `import type {NextConfig} from "next"; const config:NextConfig={output:"export",trailingSlash:true,poweredByHeader:false,images:{unoptimized:true},turbopack:{root:${JSON.stringify(root)}}}; export default config;`,
   );
-  // Runtime endpoints and server-only owner pages have no place in a static artifact.
-  for (const path of [
-    "src/proxy.ts",
-    "src/app/api",
-    "src/app/media",
-    "src/app/login",
-    "src/app/admin",
-  ])
-    await rm(join(stage, path), { recursive: true, force: true });
   const routes = {
     "login/recovery/page.tsx":
       'export {OwnerRecovery as default} from "@/features/owner/Recovery"; export const metadata={title:"Recover owner access",robots:{index:false,follow:false},referrer:"no-referrer"};',
@@ -137,18 +128,10 @@ try {
   const env = {
     ...process.env,
     NODE_ENV: "production",
-    SITE_OUTPUT: "static",
-    CMS_CONTENT_SOURCE: "snapshot",
-    SUPABASE_URL: "",
-    SUPABASE_PUBLISHABLE_KEY: "",
     NEXT_TELEMETRY_DISABLED: "1",
   };
   for (const name of Object.keys(env))
-    if (
-      /SECRET|PASSWORD|DATABASE_URL|SUPABASE.*KEY|NETLIFY_AUTH_TOKEN|^CLOUDINARY_/.test(
-        name,
-      )
-    )
+    if (/SECRET|PASSWORD|DATABASE_URL|TOKEN|^CLOUDINARY_/.test(name))
       delete env[name];
   phase = "Next.js export";
   await command(
@@ -171,7 +154,7 @@ try {
       if (file.isDirectory()) {
         if (
           directory === output &&
-          ["api", "media", "functions", ".netlify"].includes(file.name)
+          ["api", "media", "functions"].includes(file.name)
         )
           throw Error("Unexpected runtime output.");
         await verify(path);
