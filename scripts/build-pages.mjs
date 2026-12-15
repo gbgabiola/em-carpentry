@@ -83,48 +83,10 @@ try {
     join(stage, "next.config.ts"),
     `import type {NextConfig} from "next"; const config:NextConfig={output:"export",trailingSlash:true,poweredByHeader:false,images:{unoptimized:true},turbopack:{root:${JSON.stringify(root)}}}; export default config;`,
   );
-  const routes = {
-    "login/recovery/page.tsx":
-      'export {OwnerRecovery as default} from "@/features/owner/Recovery"; export const metadata={title:"Recover owner access",robots:{index:false,follow:false},referrer:"no-referrer"};',
-    "login/page.tsx":
-      'import {OwnerLogin} from "@/features/owner/Access"; export const metadata={title:"Owner sign-in",robots:{index:false,follow:false}}; export default OwnerLogin;',
-    "admin/layout.tsx":
-      'import "@/components/admin/admin.css"; import {OwnerGate} from "@/features/owner/Access"; import type {ReactNode} from "react"; export const metadata={title:"Owner dashboard",robots:{index:false,follow:false}}; export default function Layout({children}:{children:ReactNode}){return <OwnerGate>{children}</OwnerGate>;}',
-    "admin/page.tsx":
-      'export {OwnerDashboard as default} from "@/features/owner/Workspace";',
-    "admin/projects/page.tsx":
-      'import {Collection} from "@/features/owner/Workspace"; export default function Page(){return <Collection kind="projects" title="Projects & photos"/>;}',
-    "admin/reviews/page.tsx":
-      'import {Collection} from "@/features/owner/Workspace"; export default function Page(){return <Collection kind="testimonials" title="Testimonials"/>;}',
-    "admin/content/page.tsx":
-      'export {ContentWorkspace as default} from "@/features/owner/Workspace";',
-    "admin/settings/page.tsx":
-      'import {Collection} from "@/features/owner/Workspace"; export default function Page(){return <Collection kind="settings" title="Site settings"/>;}',
-    "admin/account/page.tsx":
-      'export {OwnerAccount as default} from "@/features/owner/Workspace";',
-  };
-  for (const [path, source] of Object.entries(routes)) {
-    const target = join(stage, "src/app", path);
-    await mkdir(dirname(target), { recursive: true });
-    await writeFile(target, source);
-  }
-  for (const route of ["robots.ts", "sitemap.ts"]) {
-    const path = join(stage, "src/app", route);
-    await writeFile(
-      path,
-      (await readFile(path, "utf8")) +
-        '\nexport const dynamic = "force-static";\n',
-    );
-  }
   const project = join(stage, "src/app/(public)/projects/[slug]/page.tsx");
+  // A static export cannot include a dynamic route that has no pages.
   if (!snapshot.content.projects.length)
     await rm(dirname(project), { recursive: true, force: true });
-  else
-    await writeFile(
-      project,
-      (await readFile(project, "utf8")) +
-        '\nexport const dynamicParams=false;\nexport async function generateStaticParams(){const {getPublishedProjectUrls}=await import("@/features/projects/data");return (await getPublishedProjectUrls()).map(({slug})=>({slug}));}',
-    );
   const env = {
     ...process.env,
     NODE_ENV: "production",
