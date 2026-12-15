@@ -33,3 +33,6 @@ test-results/
 # Local Cloudflare state
 .wrangler/
 .neon
+
+# Instructions that next dev writes for coding agents; kept local
+AGENTS.md
