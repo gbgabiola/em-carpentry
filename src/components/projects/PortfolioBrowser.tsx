@@ -39,9 +39,20 @@ export function PortfolioBrowser({
     const search = new URLSearchParams({ q, category: c, page: String(p) });
     window.history.pushState(null, "", `/projects/?${search}`);
   }
-  function submit(event: FormEvent) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    navigate(draftQuery.trim(), draftCategory.trim(), 0);
+    // Read the fields themselves: text typed before the page finished loading
+    // is in the form but not yet in component state.
+    const form = new FormData(event.currentTarget);
+    const q = String(form.get("q") ?? "")
+      .trim()
+      .slice(0, 100);
+    const c = String(form.get("category") ?? "")
+      .trim()
+      .slice(0, 80);
+    setDraftQuery(q);
+    setDraftCategory(c);
+    navigate(q, c, 0);
   }
   const filtered = projects.filter(
     (project) =>
