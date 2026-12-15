@@ -2,7 +2,7 @@ import { BeforeAfter } from "@/components/projects/BeforeAfter";
 import { getComparisonPair } from "@/lib/images/comparison";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getProject } from "@/features/projects/data";
+import { getProject, getPublishedProjectUrls } from "@/features/projects/data";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { ContactCta } from "@/components/sections/ContactCta";
 async function findProject(slug: string) {
@@ -80,4 +80,10 @@ export default async function ProjectPage({
       <ContactCta />
     </div>
   );
+}
+
+// Every published project is exported as a page; other slugs are not found.
+export const dynamicParams = false;
+export async function generateStaticParams() {
+  return (await getPublishedProjectUrls()).map(({ slug }) => ({ slug }));
 }

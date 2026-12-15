@@ -23,8 +23,8 @@ npm run dev
 
 The public website runs at http://localhost:3000 with synthetic sample content.
 To use the published content instead, run `npm run content:fetch` with the
-private build values. Owner pages are part of the static build only; preview
-them with `npm run build:pages` and `npm run preview:pages`.
+private build values. Owner sign-in is at /login and needs the
+NEXT_PUBLIC_NEON_AUTH_URL and NEXT_PUBLIC_CMS_API_URL values.
 
 ## Configuration
 
