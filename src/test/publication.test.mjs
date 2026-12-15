@@ -8,7 +8,6 @@ import { publicationView } from "../server/content-api/publication-view.ts";
 import {
   fetchPublication,
   readPublication,
-  usesPublication,
   maxPublicationBytes,
 } from "../server/content-api/publication-file.ts";
 import { publication } from "./publication-fixture.mjs";
@@ -97,9 +96,6 @@ test("revision zero is an explicit empty publication rather than seeded sample c
   };
   assert.equal(parsePublication(p).revision, 0);
   assert.deepEqual(publicationView(parsePublication(p)).projects, []);
-  assert.equal(usesPublication({}), false);
-  assert.equal(usesPublication({ CMS_CONTENT_SOURCE: "snapshot" }), true);
-  assert.throws(() => usesPublication({ CMS_CONTENT_SOURCE: "typo" }));
 });
 test("protected publication fetch uses only the selected HTTPS origin and writes validated content atomically", async () => {
   const dir = await mkdtemp(join(tmpdir(), "carpentry-publication-"));

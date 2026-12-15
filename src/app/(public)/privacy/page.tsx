@@ -1,4 +1,3 @@
-import { connection } from "next/server";
 import { retention } from "@/config/retention";
 import { getBusiness } from "@/features/business/data";
 import { createPageMetadata } from "@/lib/seo/metadata";
@@ -10,9 +9,7 @@ export const metadata = createPageMetadata(
   "How EM Carpentry & Home Maintenance handles published testimonials, owner access and direct contact information.",
 );
 export default async function PrivacyPage() {
-  if (process.env.SITE_OUTPUT !== "static") await connection();
   const business = await getBusiness();
-  const staticSite = process.env.SITE_OUTPUT === "static";
   return (
     <div className="page-stack">
       <PageIntro
@@ -52,53 +49,33 @@ export default async function PrivacyPage() {
           permission to publish your feedback, name or photo.
         </p>
         <h2>Hosting and private owner access</h2>
-        {staticSite ? (
-          <p>
-            The website is hosted by Cloudflare Pages. Neon stores business
-            content and the owner's account in the Singapore project. Draft
-            project photos are stored privately in Cloudinary, and approved
-            copies are served with the static website. Provider processing and
-            support can involve countries outside Australia. See{" "}
-            <a
-              className="text-link"
-              href="https://www.cloudflare.com/privacypolicy/"
-            >
-              Cloudflare’s privacy information
-            </a>
-            ,{" "}
-            <a className="text-link" href="https://neon.com/privacy-policy">
-              Neon’s privacy information
-            </a>{" "}
-            and{" "}
-            <a className="text-link" href="https://cloudinary.com/privacy">
-              Cloudinary’s privacy information
-            </a>
-            .
-          </p>
-        ) : (
-          <p>
-            The current website is hosted by Netlify. Supabase stores business
-            content and the owner’s account in the Sydney project. Provider
-            support, network delivery and other processing can involve countries
-            outside Australia. See{" "}
-            <a className="text-link" href="https://www.netlify.com/privacy/">
-              Netlify’s privacy information
-            </a>{" "}
-            and{" "}
-            <a
-              className="text-link"
-              href="https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq"
-            >
-              Supabase’s data residency information
-            </a>
-            .
-          </p>
-        )}
+        <p>
+          The website is hosted by Cloudflare Pages. Neon stores business
+          content and the owner's account in the Singapore project. Draft
+          project photos are stored privately in Cloudinary, and approved copies
+          are served with the static website. Provider processing and support
+          can involve countries outside Australia. See{" "}
+          <a
+            className="text-link"
+            href="https://www.cloudflare.com/privacypolicy/"
+          >
+            Cloudflare’s privacy information
+          </a>
+          ,{" "}
+          <a className="text-link" href="https://neon.com/privacy-policy">
+            Neon’s privacy information
+          </a>{" "}
+          and{" "}
+          <a className="text-link" href="https://cloudinary.com/privacy">
+            Cloudinary’s privacy information
+          </a>
+          .
+        </p>
 
         <p>
-          {staticSite
-            ? "The owner signs in through Neon Auth. Its managed session allows access to the private content API; short-lived access tokens are not saved by the website in browser storage."
-            : "The owner signs in through a private dashboard using server-only session cookies."}{" "}
+          {
+            "The owner signs in through Neon Auth. Its managed session allows access to the private content API; short-lived access tokens are not saved by the website in browser storage."
+          }{" "}
           The authorised developer can maintain the website and assist with
           recovery. Hosting providers may process network addresses and
           operational logs under their own policies.
@@ -115,9 +92,9 @@ export default async function PrivacyPage() {
           cleanup.
         </p>
         <p>
-          {staticSite
-            ? "Unpublished testimonials expire after 30 days. Authorised dashboard requests remove expired records, and an hourly cleanup task does so when enabled. Outages or paused services can delay deletion. Obsolete publication copies are rotated after 30 days; the confirmed live publication remains while displayed. Earlier submissions remain in the separate legacy backend under its existing cleanup schedule."
-            : "Cleanup runs hourly while the current backend is active; an outage or pause can delay deletion."}{" "}
+          {
+            "Unpublished testimonials expire after 30 days. Authorised dashboard requests remove expired records, and an hourly cleanup task does so when enabled. Outages or paused services can delay deletion. Obsolete publication copies are rotated after 30 days; the confirmed live publication remains while displayed. Earlier submissions remain in the separate legacy backend under its existing cleanup schedule."
+          }{" "}
           Downloaded website backups are rotated manually after{" "}
           {retention.backupDays} days. Removing submission forms does not delete
           earlier records or copies held in email, Facebook or separate business
@@ -128,15 +105,8 @@ export default async function PrivacyPage() {
         <p>
           For access, correction, deletion or withdrawal of publication
           permission,{" "}
-          <a
-            className="text-link"
-            href={
-              business.unavailable ? "/contact" : business.contact.emailHref
-            }
-          >
-            {business.unavailable
-              ? "view contact options"
-              : `email ${business.contact.email}`}
+          <a className="text-link" href={business.contact.emailHref}>
+            {`email ${business.contact.email}`}
           </a>
           . The business will review your request and explain any separate
           recordkeeping requirements that affect it.

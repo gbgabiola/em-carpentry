@@ -33,15 +33,9 @@ export async function SiteHeader() {
             </li>
           ))}
         </ul>
-        {business.unavailable ? (
-          <Link className="header-phone" href="/contact">
-            Contact the business
-          </Link>
-        ) : (
-          <a className="header-phone" href={business.contact.phoneHref}>
-            {business.contact.phone}
-          </a>
-        )}
+        <a className="header-phone" href={business.contact.phoneHref}>
+          {business.contact.phone}
+        </a>
       </nav>
     </header>
   );

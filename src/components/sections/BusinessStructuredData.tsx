@@ -10,14 +10,10 @@ export async function BusinessStructuredData() {
     "@type": "HomeAndConstructionBusiness",
     name: siteConfig.name,
     description: siteConfig.description,
-    ...(!business.unavailable
-      ? {
-          telephone: business.contact.phone,
-          email: business.contact.email,
-          sameAs: [business.contact.facebookHref],
-          areaServed: { "@type": "Place", name: business.service_area },
-        }
-      : {}),
+    telephone: business.contact.phone,
+    email: business.contact.email,
+    sameAs: [business.contact.facebookHref],
+    areaServed: { "@type": "Place", name: business.service_area },
     foundingDate: String(siteConfig.operatingSince),
     ...(origin
       ? {

@@ -31,11 +31,7 @@ export default async function ServicesPage() {
         </div>
       ) : (
         <section className="empty-panel">
-          <h2>
-            {data.unavailable
-              ? "Service information is temporarily unavailable."
-              : "Service information is being confirmed."}
-          </h2>
+          <h2>Service information is being confirmed.</h2>
           <p>
             Contact the business to check whether the work you need can be
             undertaken. Only services confirmed by the owner are published here.

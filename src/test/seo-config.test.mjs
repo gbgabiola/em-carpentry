@@ -54,20 +54,13 @@ test("malformed, local, insecure or non-origin URLs cannot enter SEO output", ()
   }
 });
 
-test("sitemap URLs match the canonical form of each output", () => {
+test("sitemap URLs use the trailing-slash canonical form", () => {
   const origin = "https://business.example";
-  assert.equal(pageUrl("/", origin, true), "https://business.example/");
+  assert.equal(pageUrl("/", origin), "https://business.example/");
+  assert.equal(pageUrl("/about", origin), "https://business.example/about/");
   assert.equal(
-    pageUrl("/about", origin, true),
-    "https://business.example/about/",
-  );
-  assert.equal(
-    pageUrl("/projects/deck-repair", origin, true),
+    pageUrl("/projects/deck-repair", origin),
     "https://business.example/projects/deck-repair/",
   );
-  assert.equal(
-    pageUrl("/about", origin, false),
-    "https://business.example/about",
-  );
-  assert.equal(pageUrl("/", origin, false), "https://business.example/");
+  assert.equal(pageUrl("/about/", origin), "https://business.example/about/");
 });

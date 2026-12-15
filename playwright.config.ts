@@ -1,7 +1,8 @@
 import { defineConfig } from "@playwright/test";
+// Browser checks run against the static export in out/, served locally.
 export default defineConfig({
-  testDir: "./src/test/browser",
-  outputDir: "./.verification/browser-results",
+  testDir: "./src/test/pages-browser",
+  outputDir: "./.verification/pages-browser-results",
   fullyParallel: true,
   workers: 2,
   forbidOnly: !!process.env.CI,
@@ -9,7 +10,7 @@ export default defineConfig({
   timeout: 30000,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:3107",
+    baseURL: "http://127.0.0.1:3110",
     browserName: "chromium",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
@@ -39,9 +40,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "node scripts/serve-browser-tests.mjs",
-    url: "http://127.0.0.1:3107",
+    command: "node scripts/serve-pages.mjs",
+    url: "http://127.0.0.1:3110",
     reuseExistingServer: false,
-    timeout: 60000,
+    timeout: 30000,
   },
 });

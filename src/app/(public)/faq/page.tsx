@@ -16,12 +16,6 @@ export default async function FaqPage() {
         title="A few common questions."
         description="A starting point for your enquiry. For anything specific to your project, get in touch."
       />
-      {data.unavailable && (
-        <p role="status">
-          Updated answers are temporarily unavailable. Please contact the
-          business to confirm the information you need.
-        </p>
-      )}
       {data.faqs.length ? (
         <div className="faq-list">
           {data.faqs.map((faq) => (
@@ -31,12 +25,12 @@ export default async function FaqPage() {
             </details>
           ))}
         </div>
-      ) : !data.unavailable ? (
+      ) : (
         <p>
           Answers are being reviewed. Please contact the business with your
           question.
         </p>
-      ) : null}
+      )}
       <p>
         Have another question?{" "}
         <Link href="/contact" className="text-link">

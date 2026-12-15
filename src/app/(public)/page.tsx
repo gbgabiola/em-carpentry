@@ -1,5 +1,5 @@
 import { getServices } from "@/features/content/data";
-import { getProjects } from "@/features/projects/data";
+import { getFeaturedProjects } from "@/features/projects/data";
 import { ProjectCards } from "@/components/projects/ProjectCards";
 import { siteConfig } from "@/config/site";
 import { createPageMetadata } from "@/lib/seo/metadata";
@@ -16,7 +16,7 @@ export const metadata = createPageMetadata(
 
 export default async function HomePage() {
   const [featured, services] = await Promise.all([
-    getProjects({ featured: true }),
+    getFeaturedProjects(),
     getServices(),
   ]);
   return (
@@ -96,8 +96,8 @@ export default async function HomePage() {
           <p className="eyebrow">Portfolio</p>
           <h2 id="portfolio-heading">A closer look at the work.</h2>
         </div>
-        {featured.projects.length ? (
-          <ProjectCards projects={featured.projects} />
+        {featured.length ? (
+          <ProjectCards projects={featured} />
         ) : (
           <div className="empty-panel">
             <span className="placeholder-label">Portfolio coming soon</span>

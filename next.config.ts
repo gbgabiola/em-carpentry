@@ -1,20 +1,11 @@
-import { PROJECT_ACTION_BODY_LIMIT } from "./src/lib/images/limits";
 import type { NextConfig } from "next";
 
+// Local development settings. The deployed site is a static export built by
+// scripts/build-pages.mjs, which writes its own configuration.
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  experimental: { serverActions: { bodySizeLimit: PROJECT_ACTION_BODY_LIMIT } },
   poweredByHeader: false,
-  outputFileTracingExcludes: {
-    "/*": ["./.verification/**/*.env", "./.verification/**/*.log"],
-  },
-  ...(process.env.CMS_CONTENT_SOURCE === "snapshot"
-    ? {
-        outputFileTracingIncludes: {
-          "/*": ["./.verification/published-content.json"],
-        },
-      }
-    : {}),
+  trailingSlash: true,
 };
 
 export default nextConfig;

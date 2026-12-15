@@ -4,14 +4,6 @@ import { dirname } from "node:path";
 import { parsePublication } from "./publication.ts";
 export const publicationPath = ".verification/published-content.json";
 export const maxPublicationBytes = 8 * 1024 * 1024;
-export function usesPublication(
-  env: Record<string, string | undefined> = process.env,
-) {
-  const source = env.CMS_CONTENT_SOURCE || "supabase";
-  if (!["snapshot", "supabase"].includes(source))
-    throw new Error("Invalid content source.");
-  return source === "snapshot";
-}
 export async function readPublication(path = publicationPath) {
   const file = await open(/* turbopackIgnore: true */ path, "r");
   try {
