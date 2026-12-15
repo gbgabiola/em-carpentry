@@ -17,11 +17,14 @@ Requires Node.js 24 and npm 11.
 nvm use
 npm ci
 cp -i .env.example .env.local
+npm run content:sample
 npm run dev
 ```
 
-The website runs at http://localhost:3000 and owner sign-in at /login. Leave
-the backend values in .env.local blank to use fallback content.
+The public website runs at http://localhost:3000 with synthetic sample content.
+To use the published content instead, run `npm run content:fetch` with the
+private build values. Owner pages are part of the static build only; preview
+them with `npm run build:pages` and `npm run preview:pages`.
 
 ## Configuration
 
@@ -29,15 +32,13 @@ the backend values in .env.local blank to use fallback content.
 
 - Website: SITE_URL sets the canonical origin. Keep SITE_INDEXING_ENABLED=false
   until launch.
-- Current Netlify deployment: SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. Use a
-  publishable key, never a service-role key.
 - Content API: copy its values into the ignored
   .verification/content-api.env. CMS_DATABASE_URL must use the restricted
   cms_api role, and CMS_OWNER_ID must be the privately provisioned owner. Keep
   public registration disabled in Neon Auth.
-- Static Pages build: set CMS_CONTENT_SOURCE=snapshot, CMS_API_URL and
-  CMS_BUILD_SECRET privately. NEXT_PUBLIC_NEON_AUTH_URL and
-  NEXT_PUBLIC_CMS_API_URL are public endpoint URLs.
+- Static Pages build: set CMS_API_URL and CMS_BUILD_SECRET privately.
+  NEXT_PUBLIC_NEON_AUTH_URL and NEXT_PUBLIC_CMS_API_URL are public endpoint
+  URLs.
 - Photos: CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET
   stay in the API environment only.
 
@@ -46,14 +47,15 @@ the backend values in .env.local blank to use fallback content.
 | Command                   | Purpose                                         |
 | ------------------------- | ----------------------------------------------- |
 | `npm run dev`             | Start the local website                         |
-| `npm run check`           | Lint, type-check and build                      |
+| `npm run content:sample`  | Use synthetic sample content locally            |
+| `npm run content:fetch`   | Download the published content locally          |
+| `npm run check`           | Lint and type-check                             |
 | `npm test`                | Run unit and integration tests                  |
-| `npm run browser:install` | Install browsers for the browser tests          |
-| `npm run test:browser`    | Run browser and accessibility tests             |
 | `npm run api:migrate`     | Apply content API migrations                    |
 | `npm run api:dev`         | Start the local content API                     |
 | `npm run build:pages`     | Build the static Cloudflare Pages site to `out` |
 | `npm run preview:pages`   | Preview the static site locally                 |
+| `npm run browser:install` | Install browsers for the browser tests          |
 | `npm run test:pages`      | Run browser tests against the static site       |
 | `npm run confirm:pages`   | Record an approved Pages deployment             |
 
