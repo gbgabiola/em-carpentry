@@ -88,6 +88,19 @@ jobs:
           npx --yes wrangler@4.175.0 pages deploy out
           --project-name em-carpentry --branch main
           --commit-hash "$GITHUB_SHA" --commit-message "$COMMIT_MESSAGE"
+      - name: Keep the deployed website and publication as a backup
+        # Holds only what the live website serves: published content and
+        # its photos. Redeploy the files with wrangler to restore them.
+        if: steps.pending.outputs.deploy == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: website-publication-${{ steps.pending.outputs.revision }}-run-${{ github.run_number }}
+          path: |
+            out/
+            .verification/published-content.json
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 90
       - name: Confirm the deployment to the owner workspace
         # Publication 0 is the launch content, which has nothing to confirm.
         if: steps.pending.outputs.deploy == 'true' && steps.pending.outputs.revision != '0'

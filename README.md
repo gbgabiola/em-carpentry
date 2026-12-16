@@ -45,7 +45,10 @@ NEXT_PUBLIC_NEON_AUTH_URL and NEXT_PUBLIC_CMS_API_URL values.
   publication every hour, or on a manual run. Its production environment needs
   the secrets CMS_BUILD_SECRET, CMS_DEPLOYMENT_SECRET, CLOUDFLARE_API_TOKEN
   (Cloudflare Pages edit access) and CLOUDFLARE_ACCOUNT_ID, and the variables
-  SITE_URL, SITE_INDEXING_ENABLED, CMS_API_URL and NEON_AUTH_URL.
+  SITE_URL, SITE_INDEXING_ENABLED, CMS_API_URL and NEON_AUTH_URL. Each deploy
+  keeps the built website and its publication as a workflow artifact for 90
+  days; to restore one, deploy its out folder with wrangler. Drafts are not in
+  these artifacts, so refresh the Neon snapshot after major content changes.
 
 ## Commands
 
