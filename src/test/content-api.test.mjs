@@ -597,6 +597,13 @@ test("secure content API works against the generated PostgreSQL migrations", asy
         (await call(`/admin/entries/testimonials/${original.id}`)).status,
         404,
       );
+      const listed = await (await call("/admin/entries/testimonials")).json();
+      assert.ok(listed.entries.every((entry) => entry.id !== original.id));
+      // Admin requests hide expired feedback; the hourly schedule deletes it.
+      const stored = "select count(*)::int as n from cms.entries where id=$1";
+      assert.equal((await db.query(stored, [original.id])).rows[0].n, 1);
+      await repository.purgeExpired();
+      assert.equal((await db.query(stored, [original.id])).rows[0].n, 0);
     },
   );
 

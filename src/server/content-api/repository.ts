@@ -242,7 +242,7 @@ export function contentRepository(
       const [row] = await db
         .select()
         .from(entries)
-        .where(and(eq(entries.kind, kind), eq(entries.id, id)))
+        .where(and(eq(entries.kind, kind), eq(entries.id, id), retained))
         .limit(1);
       return row ?? null;
     },

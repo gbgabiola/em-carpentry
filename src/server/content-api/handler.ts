@@ -258,7 +258,6 @@ export function createContentApi(
       }
       if (subject !== config.ownerId)
         return json({ error: "Owner access is required." }, 403);
-      await repository.purgeExpired();
       if (path === "/admin/photos/status" && request.method === "GET")
         return json({ enabled: !!photoLibrary });
       if (path === "/admin/photos") {
