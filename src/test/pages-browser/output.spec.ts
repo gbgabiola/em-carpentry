@@ -92,6 +92,48 @@ test("logo is exported and robots follows the indexing setting", async ({
   } else expect(robots).toMatch(/Disallow: \/$/m);
 });
 
+test("favicons and the web manifest are linked and exported", async ({
+  request,
+}) => {
+  const html = await (await request.get("/")).text();
+  const links = [
+    ...html.matchAll(/<link[^>]*rel="(icon|apple-touch-icon|manifest)"[^>]*>/g),
+  ].map((match) => ({
+    rel: match[1],
+    href: match[0].match(/href="([^"]+)"/)?.[1] ?? "",
+    sizes: match[0].match(/sizes="([^"]+)"/)?.[1],
+  }));
+  expect(links).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ rel: "icon", sizes: "48x48" }),
+      // Google shows a square icon whose size is a multiple of 48 pixels.
+      expect.objectContaining({ rel: "icon", sizes: "192x192" }),
+      expect.objectContaining({ rel: "apple-touch-icon", sizes: "180x180" }),
+      expect.objectContaining({ rel: "manifest" }),
+    ]),
+  );
+  for (const { href } of links) {
+    const response = await request.get(href);
+    expect(response.status(), href).toBe(200);
+  }
+  const manifestHref = links.find((link) => link.rel === "manifest")?.href;
+  const manifest = await (await request.get(manifestHref ?? "")).json();
+  expect(manifest).toMatchObject({
+    name: "EM Carpentry & Home Maintenance",
+    short_name: "EM Carpentry",
+    start_url: "/",
+  });
+  for (const icon of manifest.icons) {
+    const response = await request.get(icon.src);
+    expect(response.status(), icon.src).toBe(200);
+    expect(response.headers()["content-type"]).toMatch(/image\/png/);
+  }
+  expect(manifest.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual([
+    "192x192",
+    "512x512",
+  ]);
+});
+
 test("business structured data uses the published details without invented claims", async ({
   request,
 }) => {
@@ -111,6 +153,23 @@ test("business structured data uses the published details without invented claim
     foundingDate: "2018",
     areaServed: { name: "Geelong and nearby suburbs" },
   });
+  const website = html.match(
+    /<script[^>]*id="website-structured-data"[^>]*>([\s\S]*?)<\/script>/,
+  );
+  if (siteOrigin) {
+    const logo = `${siteOrigin}/images/brand/em-logo.webp`;
+    expect(business).toMatchObject({ url: siteOrigin, image: logo, logo });
+    expect(JSON.parse(website?.[1] ?? "{}")).toEqual({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "EM Carpentry & Home Maintenance",
+      alternateName: "EM Carpentry",
+      url: `${siteOrigin}/`,
+    });
+  } else {
+    expect(business.logo).toBeUndefined();
+    expect(website).toBeNull();
+  }
   for (const key of [
     "address",
     "aggregateRating",
