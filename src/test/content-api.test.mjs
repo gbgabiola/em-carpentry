@@ -650,13 +650,17 @@ test("secure content API works against the generated PostgreSQL migrations", asy
 
   await t.test(
     "database failures return generic responses without customer values or secrets",
-    async () => {
+    async (t) => {
       const broken = {
         ...repository,
         snapshot: async () => {
-          throw new Error("postgres://private-password customer@example.test");
+          throw new Error("postgres://private-password customer@example.test", {
+            cause: { code: "57P01" },
+          });
         },
       };
+      const logged = [];
+      t.mock.method(console, "error", (...values) => logged.push(values));
       const response = await createContentApi(
         config,
         broken,
@@ -671,6 +675,18 @@ test("secure content API works against the generated PostgreSQL migrations", asy
         await response.text(),
         /private-password|customer@example/,
       );
+      // The failure is logged with fixed fields only, never its message.
+      assert.equal(logged.length, 1);
+      assert.doesNotMatch(
+        JSON.stringify(logged),
+        /private-password|customer@example|[a-f0-9]{64}/,
+      );
+      assert.deepEqual(JSON.parse(logged[0][1]), {
+        method: "GET",
+        route: "/build/snapshot",
+        error: "Error",
+        code: "57P01",
+      });
     },
   );
 });

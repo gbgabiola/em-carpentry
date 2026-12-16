@@ -378,6 +378,22 @@ export function createContentApi(
           { error: "An entry with that identity already exists." },
           409,
         );
+      // Log only fixed fields: messages can carry SQL, content or secrets.
+      console.error(
+        "Content API request failed.",
+        JSON.stringify({
+          method: request.method,
+          route: new URL(request.url).pathname.replace(
+            /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,
+            ":id",
+          ),
+          error: error instanceof Error ? error.name : typeof error,
+          code:
+            typeof code === "string" && /^[0-9A-Z]{5}$/.test(code)
+              ? code
+              : null,
+        }),
+      );
       return json({ error: "Content is temporarily unavailable." }, 503);
     }
   };
