@@ -4,7 +4,7 @@ import { resolve, extname, sep } from "node:path";
 const root = await realpath("out");
 // Serve the same page policy Cloudflare applies from _headers.
 const policy = (await readFile(resolve(root, "_headers"), "utf8")).match(
-  /^\/\*\n(?:  .+\n)*?  Content-Security-Policy: (.+)$/m,
+  /^\/\*\n(?: {2}.+\n)*? {2}Content-Security-Policy: (.+)$/m,
 )?.[1];
 if (!policy) throw Error("The static output has no Content-Security-Policy.");
 const types = {

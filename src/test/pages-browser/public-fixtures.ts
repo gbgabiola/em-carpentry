@@ -20,7 +20,7 @@ const photos = Promise.all(
 
 // Public pages must work from the static files alone: project photos are served
 // from local synthetic images, and any other external request is blocked.
-export const test = base.extend<{ external: string[]; policy: void }>({
+export const test = base.extend<{ external: string[]; policy: undefined }>({
   // Fail any page check that the Content-Security-Policy would break.
   policy: [
     async ({ page }, use) => {
@@ -39,7 +39,7 @@ export const test = base.extend<{ external: string[]; policy: void }>({
           ),
         ),
       );
-      await use();
+      await use(undefined);
       expect(violations, "Content-Security-Policy violations").toEqual([]);
     },
     { auto: true },
