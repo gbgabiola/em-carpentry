@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { test, expect, type Page, type Route } from "@playwright/test";
+import type { Page, Route } from "@playwright/test";
+import { expect, test } from "./public-fixtures";
 import AxeBuilder from "@axe-core/playwright";
 const origin = "http://127.0.0.1:3110";
 const snapshot = {

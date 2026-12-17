@@ -2,6 +2,11 @@ import { createServer } from "node:http";
 import { readFile, stat, realpath } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 const root = await realpath("out");
+// Serve the same page policy Cloudflare applies from _headers.
+const policy = (await readFile(resolve(root, "_headers"), "utf8")).match(
+  /^\/\*\n(?: {2}.+\n)*? {2}Content-Security-Policy: (.+)$/m,
+)?.[1];
+if (!policy) throw Error("The static output has no Content-Security-Policy.");
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -43,6 +48,7 @@ const server = createServer(async (request, response) => {
       types[extname(path)] ?? "application/octet-stream",
     );
     response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader("Content-Security-Policy", policy);
     response.setHeader("X-Robots-Tag", "noindex, nofollow");
     response.end(request.method === "HEAD" ? undefined : data);
   } catch {

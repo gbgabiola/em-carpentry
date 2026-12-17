@@ -1,3 +1,4 @@
+import "./zod-config.ts";
 import {
   BetterAuthVanillaAdapter,
   type BetterAuthVanillaAdapterInstance,

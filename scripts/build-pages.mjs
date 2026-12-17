@@ -1,4 +1,5 @@
 import { copyPublicationPhotos } from "./publication-photos.mjs";
+import { contentSecurityPolicy } from "./content-security-policy.mjs";
 import { publicationManifest } from "../src/server/content-api/deployment.ts";
 import {
   cp,
@@ -46,7 +47,9 @@ try {
     (args.length && (args.length !== 2 || args[0] !== "--publication"))
   )
     throw Error("Use --publication with a validated offline snapshot path.");
-  httpsEndpoint(process.env.NEXT_PUBLIC_NEON_AUTH_URL || "");
+  const authOrigin = new URL(
+    httpsEndpoint(process.env.NEXT_PUBLIC_NEON_AUTH_URL || ""),
+  ).origin;
   const apiOrigin = httpsEndpoint(
     process.env.NEXT_PUBLIC_CMS_API_URL || "",
     true,
@@ -146,7 +149,7 @@ try {
     `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
-  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy: ${contentSecurityPolicy(authOrigin, apiOrigin)}
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 ${process.env.SITE_INDEXING_ENABLED === "true" ? "" : "  X-Robots-Tag: noindex, nofollow\n"}
