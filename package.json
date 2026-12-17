@@ -28,7 +28,7 @@
     "confirm:pages": "node --env-file=.verification/content-deploy.env scripts/confirm-pages.mjs"
   },
   "dependencies": {
-    "@neon/auth": "0.8.2",
+    "@neon/auth": "0.9.0",
     "@neon/config": "1.14.20",
     "@neon/functions": "0.11.0",
     "cloudinary": "2.11.0",
@@ -63,10 +63,10 @@
       "esbuild": "0.28.2"
     },
     "@neon/auth": {
-      "better-auth": "1.7.12",
-      "@better-auth/core": "1.7.12",
-      "@better-auth/oauth-provider": "1.7.12",
-      "better-call": "1.4.4"
+      "better-auth": "1.7.16",
+      "@better-auth/core": "1.7.16",
+      "@better-auth/oauth-provider": "1.7.16",
+      "better-call": "1.4.5"
     }
   }
 }
