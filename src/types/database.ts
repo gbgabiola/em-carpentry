@@ -58,18 +58,6 @@ export type Review = {
   retention_expires_at: string | null;
   created_at: string;
 };
-export type Enquiry = {
-  id: string;
-  name: string;
-  contact_method: "email" | "phone";
-  contact_details: string;
-  description: string;
-  suburb: string;
-  status: "new" | "reviewed" | "closed";
-  closed_at: string | null;
-  retention_expires_at: string | null;
-  created_at: string;
-};
 export type BusinessSettings = {
   id: number;
   about_text: string;
@@ -78,38 +66,3 @@ export type BusinessSettings = {
   email: string;
   facebook_url: string;
 };
-type Table<Row, Insert = Partial<Row>> = {
-  Row: Row;
-  Insert: Insert;
-  Update: Partial<Row>;
-  Relationships: [];
-};
-export interface Database {
-  public: {
-    Tables: {
-      services: Table<Service>;
-      faqs: Table<Faq>;
-      projects: Table<Project>;
-      project_images: Table<ProjectImage>;
-      reviews: Table<Review>;
-      enquiries: Table<Enquiry>;
-      business_settings: Table<BusinessSettings>;
-    };
-    Views: { [_ in never]: never };
-    Functions: {
-      is_admin: { Args: Record<string, never>; Returns: boolean };
-      submit_website_submission: {
-        Args: {
-          p_kind: string;
-          p_secret: string;
-          p_request_id: string;
-          p_rate_key: string;
-          p_data: Record<string, unknown>;
-        };
-        Returns: "accepted" | "duplicate" | "rate_limited" | "invalid";
-      };
-    };
-    Enums: { [_ in never]: never };
-    CompositeTypes: { [_ in never]: never };
-  };
-}
