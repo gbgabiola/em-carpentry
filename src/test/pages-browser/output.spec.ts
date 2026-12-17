@@ -1,4 +1,4 @@
-import { readdir } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { expect, routes, test } from "./public-fixtures";
 
 // These checks read the exported files over HTTP, so one browser is enough.
@@ -90,6 +90,22 @@ test("logo is exported and robots follows the indexing setting", async ({
     for (const path of ["/admin", "/login", "/api/"])
       expect(robots).toContain(`Disallow: ${path}`);
   } else expect(robots).toMatch(/Disallow: \/$/m);
+});
+
+test("pages carry the exported Content-Security-Policy", async ({
+  request,
+}) => {
+  const headers = await readFile("out/_headers", "utf8");
+  const policy = headers.match(/^ {2}Content-Security-Policy: (.+)$/m)?.[1];
+  expect(policy).toContain(
+    "connect-src 'self' https://auth.example.test https://cms.example.test",
+  );
+  expect(policy).toContain("frame-ancestors 'none'");
+  for (const route of ["/", "/login/", "/admin/"])
+    expect(
+      (await request.get(route)).headers()["content-security-policy"],
+      route,
+    ).toBe(policy);
 });
 
 test("favicons and the web manifest are linked and exported", async ({
