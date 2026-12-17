@@ -268,6 +268,8 @@ test("exported public pages and filters browse without an API or auth request", 
 test("owner login survives reload, saves drafts, retains conflicts and prepares a publication", async ({
   page,
 }) => {
+  // The longest owner journey takes 20 to 30 seconds on Firefox under load.
+  test.slow();
   const fixture = await isolated(page);
   await page.goto("/admin/");
   await expect(page).toHaveURL(/\/login\/?$/);
