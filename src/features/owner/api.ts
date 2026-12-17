@@ -1,3 +1,4 @@
+import "./zod-config.ts";
 import { MAX_PROJECT_PHOTO_BYTES } from "../../lib/images/limits.ts";
 import { z } from "zod";
 import {
