@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("..");
 
 /* Warm ivory, walnut and gold drawn from the supplied brand image. */
 :root {
