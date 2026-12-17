@@ -43,6 +43,17 @@ jobs:
         run: npm ci
       - name: Lint and typecheck
         run: npm run check
+      - name: Check the migrations match the database schema
+        # A schema change without its generated migration would deploy code
+        # that expects columns the database does not have.
+        run: |
+          npx drizzle-kit generate
+          changes="$(git status --porcelain -- db/migrations)"
+          if [ -n "$changes" ]; then
+            echo "::error::schema.ts changed without a migration. Run npm run api:generate and commit the result."
+            echo "$changes"
+            exit 1
+          fi
       - name: Run tests
         run: npm test
       - name: Build isolated static Pages artifact
