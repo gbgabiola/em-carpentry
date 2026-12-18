@@ -78,6 +78,15 @@ test("removed submission, media and export endpoints are not exported", async ({
     expect((await request.get(path)).status(), path).toBe(404);
 });
 
+test("the home page carries the Search Console verification tag", async ({
+  request,
+}) => {
+  const html = await (await request.get("/")).text();
+  expect(html).toContain(
+    '<meta name="google-site-verification" content="8BzCu1m1C1iFw9vXDEj_wVDnw_YOmcn7II27slsQewA"/>',
+  );
+});
+
 test("logo is exported and robots follows the indexing setting", async ({
   request,
 }) => {
