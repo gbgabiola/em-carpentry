@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   robots: { index: seo.indexingEnabled, follow: seo.indexingEnabled },
+  // Search Console ownership. A tag rather than an HTML file, because Pages
+  // redirects .html URLs and Search Console does not follow redirects for files.
+  verification: { google: "8BzCu1m1C1iFw9vXDEj_wVDnw_YOmcn7II27slsQewA" },
 };
 
 export const viewport: Viewport = {
