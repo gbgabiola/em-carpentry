@@ -34,7 +34,17 @@ for (const route of routes) {
         canonical,
       );
       expect(html).toMatch(/property="og:locale" content="en_AU"/);
-      expect(html).toMatch(/name="twitter:card" content="summary"/);
+      expect(html).toMatch(/name="twitter:card" content="summary_large_image"/);
+      const preview = `${siteOrigin}/images/brand/em-preview.jpg`;
+      expect(html.match(/property="og:image" content="([^"]+)"/)?.[1]).toBe(
+        preview,
+      );
+      expect(html).toMatch(/property="og:image:width" content="1200"/);
+      expect(html).toMatch(/property="og:image:height" content="630"/);
+      expect(html).toMatch(/property="og:image:type" content="image\/jpeg"/);
+      expect(html.match(/name="twitter:image" content="([^"]+)"/)?.[1]).toBe(
+        preview,
+      );
     } else expect(html).not.toMatch(/rel="canonical"|property="og:url"/);
   });
 }
@@ -87,12 +97,17 @@ test("the home page carries the Search Console verification tag", async ({
   );
 });
 
-test("logo is exported and robots follows the indexing setting", async ({
+test("logo and preview image are exported and robots follows the indexing setting", async ({
   request,
 }) => {
   const logo = await request.get("/images/brand/em-logo.webp");
   expect(logo.status()).toBe(200);
   expect(logo.headers()["content-type"]).toMatch(/image\/webp/);
+  const preview = await request.get("/images/brand/em-preview.jpg");
+  expect(preview.status()).toBe(200);
+  expect(preview.headers()["content-type"]).toMatch(/image\/jpeg/);
+  const bytes = await preview.body();
+  expect(bytes.length).toBeLessThan(300 * 1024);
   const robots = await (await request.get("/robots.txt")).text();
   if (indexing) {
     expect(robots).toMatch(/Allow: \//);

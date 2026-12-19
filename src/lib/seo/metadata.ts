@@ -9,8 +9,10 @@ export function createPageMetadata(
 ): Metadata {
   const { origin, indexingEnabled } = getSeoConfig();
   const url = origin ? new URL(path, origin).href : undefined;
+  // A wide JPEG rather than the square WebP logo: link previews expect about
+  // 1.91:1, and some apps show WebP poorly or not at all.
   const image = origin
-    ? new URL("/images/brand/em-logo.webp", origin).href
+    ? new URL("/images/brand/em-preview.jpg", origin).href
     : undefined;
   return {
     title: path === "/" ? { absolute: title } : title,
@@ -27,10 +29,21 @@ export function createPageMetadata(
             siteName: siteConfig.name,
             locale: "en_AU",
             images: [
-              { url: image, width: 800, height: 800, alt: siteConfig.name },
+              {
+                url: image,
+                width: 1200,
+                height: 630,
+                type: "image/jpeg",
+                alt: siteConfig.name,
+              },
             ],
           },
-          twitter: { card: "summary", title, description, images: [image] },
+          twitter: {
+            card: "summary_large_image",
+            title,
+            description,
+            images: [image],
+          },
         }
       : {}),
   };
