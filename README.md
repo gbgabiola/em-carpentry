@@ -74,9 +74,22 @@ The Neon free plan keeps one manual snapshot as the database restore point.
 To refresh it, delete the old snapshot, then create a new one in the Neon
 Console under Backup & restore, or with `npx neonctl snapshots create`.
 
-To release, push an annotated `vX.Y.Z` tag on `main` that matches the
-package.json version. The release workflow publishes the tag message as the
-release notes after the quality checks pass.
+## Versioning
+
+Releases follow [Semantic Versioning](https://semver.org) and are tagged
+`vX.Y.Z`. Pull requests are squash-merged, so each title becomes one commit on
+`main` and must follow [Conventional Commits](https://www.conventionalcommits.org),
+for example `fix(api): reject expired sessions`. A check rejects other titles.
+
+After each merge, [release-please](https://github.com/googleapis/release-please)
+updates a release pull request with the next version, the package.json version
+and `CHANGELOG.md` entries: `fix` and `perf` bump the patch version, `feat` the
+minor version, and a `!` after the type or a `BREAKING CHANGE:` footer the major
+version. Other types don't start a release on their own and are left out of the
+changelog. Merge the release pull request to tag the release and publish it on
+GitHub. Pull requests opened by the workflow don't trigger the quality checks;
+they change only the version files. Releases don't deploy the website, which the
+Deploy website workflow publishes on its own schedule.
 
 ## License
 
