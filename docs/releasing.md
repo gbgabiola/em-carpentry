@@ -70,6 +70,13 @@ merged and the release pull request's checks pass, merge it. Check the version
 first, because published tags can't be changed, and hold back a major version
 until it is agreed. Don't enable auto-merge on release pull requests.
 
+release-please rewrites an open release pull request only when its title or
+notes change. After a merge that changes the files it bumps but not its notes,
+such as adding `CHANGELOG.md`, recreate it: close the release pull request,
+remove its `autorelease: pending` label, and rerun the **Release** workflow.
+Check that the new pull request is opened by `gbgabiola-release[bot]` and that
+its files are right.
+
 The App's credentials are the `RELEASE_APP_CLIENT_ID` and
 `RELEASE_APP_PRIVATE_KEY` repository secrets. A private key belongs to the App,
 not to one repository: any of its keys can create tokens for every repository
