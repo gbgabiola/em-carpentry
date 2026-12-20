@@ -87,9 +87,11 @@ and `CHANGELOG.md` entries: `fix` and `perf` bump the patch version, `feat` the
 minor version, and a `!` after the type or a `BREAKING CHANGE:` footer the major
 version. Other types don't start a release on their own and are left out of the
 changelog. Merge the release pull request to tag the release and publish it on
-GitHub. Pull requests opened by the workflow don't trigger the quality checks;
-they change only the version files. Releases don't deploy the website, which the
-Deploy website workflow publishes on its own schedule.
+GitHub. The release pull request is opened by the gbgabiola-release GitHub App,
+so it runs the required checks like any other pull request; the App's
+credentials are the RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY
+repository secrets. Releases don't deploy the website, which the Deploy website
+workflow publishes on its own schedule.
 
 ## License
 
