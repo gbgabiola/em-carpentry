@@ -1,9 +1,11 @@
 name: Deploy website
 
-# Rebuilds the static website from the latest publication. The schedule
-# deploys only when the owner has prepared a publication the live website
-# does not serve yet; a manual run always deploys.
+# Rebuilds the static website from the latest publication. Every merge to
+# main and every manual run deploys; the schedule deploys only when the owner
+# has prepared a publication the live website does not serve yet.
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "47 * * * *"
   workflow_dispatch:
@@ -36,7 +38,7 @@ jobs:
         env:
           CMS_BUILD_SECRET: ${{ secrets.CMS_BUILD_SECRET }}
           CONFIGURED: ${{ secrets.CMS_BUILD_SECRET != '' && secrets.CMS_DEPLOYMENT_SECRET != '' && secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && vars.CMS_API_URL != '' && vars.SITE_URL != '' && vars.NEON_AUTH_URL != '' }}
-          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+          ALWAYS: ${{ github.event_name != 'schedule' }}
         run: |
           if [ "$CONFIGURED" != "true" ]; then
             echo "::warning::Deployment secrets or variables are not configured in the production environment; nothing was deployed."
@@ -51,7 +53,7 @@ jobs:
           };
           const prepared = await ask(new URL("/build/snapshot", process.env.CMS_API_URL), { "X-Build-Key": process.env.CMS_BUILD_SECRET });
           const live = await ask(new URL("/publication.json", process.env.SITE_URL)).catch(() => null);
-          const deploy = process.env.MANUAL === "true" || prepared !== live;
+          const deploy = process.env.ALWAYS === "true" || prepared !== live;
           console.log(`Prepared publication ${prepared}; live website publication ${live ?? "unknown"}.`);
           await import("node:fs").then(({ appendFileSync }) =>
             appendFileSync(process.env.GITHUB_OUTPUT, `deploy=${deploy}\nrevision=${prepared}\n`));
