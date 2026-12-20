@@ -1,21 +1,20 @@
-name: Quality checks
+name: Website validation
 
 on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: quality-${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  quality:
-    name: Lint, types, build and tests
+  validate:
     # Standard public-repository runners are free. Reassess billing if made private.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04
