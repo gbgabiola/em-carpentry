@@ -2,60 +2,35 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
 
 permissions:
-  contents: write
-  checks: read
-
-env:
-  RELEASE_REF: refs/release/annotation
+  contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-main
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Publish annotated release
+  release-please:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 5
     steps:
-      - name: Check out tagged source
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      # Pull requests opened with GITHUB_TOKEN don't trigger workflows. An App
+      # token lets the release pull request run the checks the main ruleset
+      # requires.
+      - name: Create a release App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
         with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Validate release tag
-        shell: bash
-        run: |
-          set -euo pipefail
-          tag="$GITHUB_REF_NAME"
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          # Checkout can replace its local tag with the peeled commit. Fetch
-          # the original annotation into a separate ref without rewriting it.
-          git fetch --no-tags origin "refs/tags/$tag:$RELEASE_REF"
-          test "$(git cat-file -t "$RELEASE_REF")" = tag
-          git merge-base --is-ancestor "$(git rev-list -n 1 "$RELEASE_REF")" origin/main
-          RELEASE_TAG="$tag" node -e 'if (`v${require("./package.json").version}` !== process.env.RELEASE_TAG) process.exit(1)'
-          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
-      - name: Require successful checks and publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          commit="$(git rev-list -n 1 "$RELEASE_REF")"
-          passed=false
-          for attempt in $(seq 1 60); do
-            count="$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit/check-runs?per_page=100" --jq '[.check_runs[] | select(.name == "Lint, types, build and tests" and .status == "completed" and .conclusion == "success")] | length')"
-            if [ "$count" -ge 1 ]; then passed=true; break; fi
-            sleep 15
-          done
-          test "$passed" = true
-          title="$(git for-each-ref --format='%(contents:subject)' "$RELEASE_REF")"
-          git for-each-ref --format='%(contents:body)' "$RELEASE_REF" > "$RUNNER_TEMP/release-notes.md"
-          test -n "$title"
-          grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"
-          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 0; fi
-          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$title" --notes-file "$RUNNER_TEMP/release-notes.md"
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+      - name: Open or update the release pull request
+        # v5.0.4
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc
+        with:
+          token: ${{ steps.app-token.outputs.token }}
