@@ -5,11 +5,8 @@ import {
 } from "../lib/validation/schemas.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  projectSchema,
-  testimonialSchema,
-  facebookUrl,
-} from "../lib/validation/schemas.ts";
+import { projectSchema, facebookUrl } from "../lib/validation/schemas.ts";
+import { contentSchemas } from "../server/content-api/contracts.ts";
 const project = {
   title: "Work",
   slug: "work",
@@ -44,23 +41,19 @@ test("Facebook curation rejects unsafe or unrelated links and missing permission
     "https://user@facebook.com/post",
   ])
     assert.equal(facebookUrl.safeParse(link).success, false);
-  assert.ok(
-    testimonialSchema.safeParse({
-      display_name: "Reviewer",
-      body: "Feedback",
-      source_url: "https://www.facebook.com/EMscarpentryworks",
-      consent: true,
-      status: "pending",
-    }).success,
-  );
+  const testimonial = {
+    display_name: "Reviewer",
+    body: "Feedback",
+    source: "facebook",
+    source_url: "https://www.facebook.com/EMscarpentryworks",
+    rating: null,
+    consent: true,
+    status: "published",
+  };
+  assert.ok(contentSchemas.testimonials.safeParse(testimonial).success);
   assert.equal(
-    testimonialSchema.safeParse({
-      display_name: "Reviewer",
-      body: "Feedback",
-      source_url: "https://www.facebook.com/EMscarpentryworks",
-      consent: false,
-      status: "approved",
-    }).success,
+    contentSchemas.testimonials.safeParse({ ...testimonial, consent: false })
+      .success,
     false,
   );
 });

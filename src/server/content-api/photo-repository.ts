@@ -120,17 +120,15 @@ export function photoRepository(db: PgDatabase<PgQueryResultHKT>) {
         .offset((page - 1) * 20);
       const used = await photoUsage(db);
       return {
-        photos: rows
-          .slice(0, 20)
-          .map((row) => ({
-            id: row.id,
-            width: row.width,
-            height: row.height,
-            bytes: row.bytes,
-            createdAt: row.createdAt.toISOString(),
-            deleting: row.deleting,
-            used: used.has(row.id),
-          })),
+        photos: rows.slice(0, 20).map((row) => ({
+          id: row.id,
+          width: row.width,
+          height: row.height,
+          bytes: row.bytes,
+          createdAt: row.createdAt.toISOString(),
+          deleting: row.deleting,
+          used: used.has(row.id),
+        })),
         hasNext: rows.length > 20,
         page,
       };

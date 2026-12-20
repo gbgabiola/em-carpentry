@@ -41,7 +41,7 @@ jobs:
           package-manager-cache: false
       - name: Install locked dependencies
         run: npm ci
-      - name: Lint and typecheck
+      - name: Lint, check formatting and typecheck
         run: npm run check
       - name: Check the migrations match the database schema
         # A schema change without its generated migration would deploy code
