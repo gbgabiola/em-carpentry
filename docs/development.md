@@ -107,7 +107,8 @@ CI runs all of these on each pull request; see
 
 Biome lints and formats the repository with its recommended, React, and
 Next.js rules. It skips generated files: drizzle's migration snapshots,
-`package-lock.json`, and the release-please manifest.
+`package-lock.json`, and the manifest and `CHANGELOG.md` that release-please
+writes.
 
 ## Configuration files
 
