@@ -1,7 +1,7 @@
 # Deployment
 
-The website and the content API deploy separately. Releases don't deploy
-either one.
+The website and the content API deploy separately. Every merge to `main`
+deploys the website; the content API is deployed by hand.
 
 | Part        | Host                   | URL                                | Configuration                                   |
 | ----------- | ---------------------- | ---------------------------------- | ----------------------------------------------- |
@@ -13,12 +13,12 @@ either one.
 
 ## Website
 
-The **Deploy website** workflow (`deploy.yml`) runs every hour at minute 47 and
-on a manual run, only from `main`:
+The **Deploy website** workflow (`deploy.yml`) runs on every push to `main`,
+every hour at minute 47, and on a manual run, only from `main`:
 
 1. It asks the content API for the latest prepared publication and reads
    `/publication.json` from the live website. A scheduled run stops when they
-   match; a manual run always continues.
+   match; a push or a manual run always continues.
 2. It installs dependencies, runs the checks and tests, and builds the website
    from that publication with `npm run build:pages`.
 3. It deploys `out/` to the `em-carpentry` Cloudflare Pages project with

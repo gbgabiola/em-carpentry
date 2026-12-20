@@ -57,8 +57,8 @@ Branch from `main`, open a pull request with a
 [Conventional Commits](https://www.conventionalcommits.org) title, and use
 **Squash and merge** once the checks pass. release-please turns `fix`, `feat`,
 and breaking changes into a release pull request; merging it tags `vX.Y.Z` and
-publishes the release. Releases don't deploy the website. See
-[Releasing](docs/releasing.md).
+publishes the release. Every merge to `main` deploys the website, so a release
+only versions what is already live. See [Releasing](docs/releasing.md).
 
 ## License
 

@@ -59,10 +59,16 @@ The squash commit title decides the next version:
 4. release-please tags the merge commit `vX.Y.Z` and publishes a GitHub
    release with the same notes.
 
-Releases don't deploy anything. The website deploys when the owner publishes
-content (see [Deployment](deployment.md#website)), and the content API is
-deployed by hand (see [Deployment](deployment.md#content-api)). Deploy the API
-after a release that changes `src/server/content-api/`.
+Every merge to `main` deploys the website, so a release only versions what is
+already live (see [Deployment](deployment.md#website)). The content API is
+deployed by hand (see [Deployment](deployment.md#content-api)); deploy it after
+merging a change to `src/server/content-api/`.
+
+The website is deployed continuously, so keep the release pull request
+short-lived: once the last `feat`, `fix`, or `perf` pull request of a batch is
+merged and the release pull request's checks pass, merge it. Check the version
+first, because published tags can't be changed, and hold back a major version
+until it is agreed. Don't enable auto-merge on release pull requests.
 
 The App's credentials are the `RELEASE_APP_CLIENT_ID` and
 `RELEASE_APP_PRIVATE_KEY` repository secrets. A private key belongs to the App,
