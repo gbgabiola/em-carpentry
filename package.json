@@ -2,7 +2,15 @@
   "name": "em-carpentry",
   "version": "0.5.0",
   "private": true,
+  "description": "Carpentry and home-maintenance website with a private owner CMS for projects, photos, services, FAQs, testimonials and business details.",
+  "homepage": "https://em-carpentry.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gbgabiola/em-carpentry.git"
+  },
+  "bugs": "https://github.com/gbgabiola/em-carpentry/issues",
   "license": "MIT",
+  "type": "module",
   "engines": {
     "node": ">=24 <25",
     "npm": ">=11 <12"
@@ -12,20 +20,21 @@
     "dev": "next dev",
     "lint": "biome lint . --error-on-warnings",
     "lint:fix": "biome lint . --write",
-    "typecheck": "next typegen && tsc --noEmit",
-    "check": "npm run lint && npm run typecheck",
     "format": "biome format . --write",
+    "format:check": "biome format .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "check": "npm run lint && npm run format:check && npm run typecheck",
     "test": "node --test src/test/*.test.mjs",
-    "browser:install": "node scripts/browser-tests.mjs install chromium firefox webkit --only-shell",
-    "api:generate": "drizzle-kit generate",
-    "api:dev": "node --env-file=.verification/content-api.env scripts/serve-content-api.mjs",
-    "api:migrate": "node --env-file=.verification/content-api.env scripts/migrate-content-api.mjs",
-    "content:fetch": "node --env-file=.verification/content-build.env scripts/fetch-publication.mjs",
     "content:sample": "node scripts/create-pages-fixtures.mjs --local",
+    "content:fetch": "node --env-file=.verification/content-build.env scripts/fetch-publication.mjs",
     "build:pages": "node scripts/build-pages.mjs",
     "preview:pages": "node scripts/serve-pages.mjs",
+    "browser:install": "node scripts/browser-tests.mjs install chromium firefox webkit --only-shell",
     "test:pages": "node scripts/browser-tests.mjs test",
-    "confirm:pages": "node --env-file=.verification/content-deploy.env scripts/confirm-pages.mjs"
+    "confirm:pages": "node --env-file=.verification/content-deploy.env scripts/confirm-pages.mjs",
+    "api:generate": "drizzle-kit generate",
+    "api:migrate": "node --env-file=.verification/content-api.env scripts/migrate-content-api.mjs",
+    "api:dev": "node --env-file=.verification/content-api.env scripts/serve-content-api.mjs"
   },
   "dependencies": {
     "@neon/auth": "0.9.0",
@@ -48,25 +57,18 @@
     "@electric-sql/pglite": "0.6.3",
     "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.5",
-    "@types/node": "^24",
+    "@types/node": "24.19.5",
     "@types/pg": "8.23.1",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "drizzle-kit": "0.31.11",
-    "postcss": "^8",
+    "postcss": "8.5.35",
     "tailwindcss": "4.3.5",
-    "typescript": "^5"
+    "typescript": "5.9.3"
   },
-  "type": "module",
   "overrides": {
     "@esbuild-kit/core-utils": {
       "esbuild": "0.28.2"
-    },
-    "@neon/auth": {
-      "better-auth": "1.7.16",
-      "@better-auth/core": "1.7.16",
-      "@better-auth/oauth-provider": "1.7.16",
-      "better-call": "1.4.5"
     }
   }
 }

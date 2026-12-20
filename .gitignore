@@ -2,9 +2,6 @@
 node_modules/
 .next/
 out/
-build/
-dist/
-coverage/
 *.tsbuildinfo
 next-env.d.ts
 # Local configuration and secrets
@@ -28,7 +25,6 @@ supabase/
 # Optional browser-test reports and artifacts
 playwright-report/
 test-results/
-!db/migrations/*.sql
 
 # Local Cloudflare state
 .wrangler/
