@@ -14,11 +14,6 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 
-# Local state left by the former Netlify and Supabase tooling; may contain
-# environment configuration
-.netlify/
-supabase/
-
 # Private local verification fixtures; never publish as portfolio assets
 .verification/
 
